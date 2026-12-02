@@ -36,6 +36,12 @@ function couponForm(){const c=edit||{};const local=v=>v?new Date(Date.parse(v)-n
  return `<form class="box" id="offer"><h2>${edit?'Edit coupon':'Create coupon'}</h2><div class="fields"><label>Coupon code<input required name="code" maxlength="32" pattern="[A-Z0-9_-]+" ${edit?'readonly':''} value="${esc(c.code)}"></label><label>Discount (%), minimum payable ₹1<input required type="number" min="1" max="100" name="percent" value="${c.percent??''}"></label><label>Maximum discount per order (₹, optional)<input type="number" min=".01" step=".01" name="cap" value="${c.cap?c.cap/100:''}"></label><label>Product price above (₹, 0 for all)<input type="number" min="0" step=".01" name="minimum" required value="${(c.minimum||0)/100}"></label><label>Starts (local time)<input type="datetime-local" name="starts" value="${local(c.starts)}"></label><label>Expires (optional)<input type="datetime-local" name="expires" value="${local(c.expires)}"></label><label>Card description<input name="description" maxlength="180" value="${esc(c.description)}"></label></div><fieldset><legend>Eligible ebooks</legend><label>Applies to<select name="scope" id="couponScope"><option value="all" ${!c.book_ids?'selected':''}>All ebooks</option><option value="selected" ${c.book_ids?'selected':''}>Selected ebooks</option></select></label><div id="couponBooks" ${c.book_ids?'':'hidden'}>${data.books.map(b=>`<label class="check"><input type="checkbox" name="book_ids" value="${esc(b.id)}" ${(c.book_ids||[]).includes(b.id)?'checked':''}>${esc(b.title)}</label>`).join('')}</div></fieldset><label class="check"><input type="checkbox" name="show_product" ${c.show_product?'checked':''}>Show Apply Now below eligible ebook purchase buttons</label><div class="actions"><label class="check"><input name="auto" type="checkbox" ${c.auto?'checked':''}>Auto-apply</label><label class="check"><input type="checkbox" name="listed" ${c.listed?'checked':''}>Show on Coupons page</label></div><div class="actions">${edit?'<button type="button" id="clear">Cancel edit</button>':'<button type="button" id="generate">Generate code</button>'}<button class="primary">${edit?'Save changes':'Create coupon'}</button></div></form>`;}
 async function render(){
  const rev=++revision;
+ if($('#workspace').value==='partners'){
+   $('nav').hidden=true;
+   await window.partnerAdmin(view,config,()=>rev===revision,notice);
+   return;
+ }
+ $('nav').hidden=false;
  $('nav').innerHTML=tabs.map(t=>`<button data-tab="${t}" aria-current="${t===tab}">${t}</button>`).join('');
  let html=`<h1>${tab}</h1>`;
  if(tab===tabs[0]){
@@ -85,4 +91,5 @@ $('#calcBtn').onclick=()=>$('#calc').hidden=!$('#calc').hidden;
 let left=null,op='',fresh=true;const out=$('output'),apply=(a,b)=>({'+':a+b,'−':a-b,'×':a*b,'÷':a/b}[op]);
 for(const key of ['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','C']){
  const b=document.createElement('button');b.textContent=key;$('#calc div').append(b);b.onclick=()=>{if(key==='C'){out.value='0';left=null;op='';fresh=true;return;}if(/[0-9.]/.test(key)){if(key==='.'&&!fresh&&out.value.includes('.'))return;out.value=(fresh?(key==='.'?'0':''):out.value)+key;fresh=false;return;}const n=Number(out.value);if(left!==null&&op&&!fresh){const v=apply(left,n);out.value=Number.isFinite(v)?String(Number(v.toPrecision(12))):'Error';}left=key==='='?null:Number(out.value);op=key==='='?'':key;fresh=true;};}
+$('#workspace').onchange=safe(render);
 if(sessionStorage.bv_admin)refresh().catch(e=>notice(e.message));
