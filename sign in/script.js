@@ -3,8 +3,8 @@ const publicConfig = window.BOOKIVO_SUPABASE_CONFIG || {};
 const SUPABASE_URL = publicConfig.url || "";
 const SUPABASE_PUBLISHABLE_KEY = publicConfig.publishableKey || "";
 const mainPage = new URL('../index.html',location.href);
-const preferredPage = new URL(sessionStorage.getItem('bv_after_signin') || mainPage.href, mainPage);
-const allowedReturn = ['read.html','my-books.html','cart.html','Free calculater/index.html','thankyou.html','account.html','index.html'];
+const preferredPage = new URL(new URLSearchParams(location.search).get('next') || sessionStorage.getItem('bv_after_signin') || mainPage.href, mainPage);
+const allowedReturn = ['read.html','my-books.html','cart.html','orders.html','pages.html','tickets.html','the-cookbook-99-recipes/','25-ai-prompts-for-cinematic-portraits/','the-ai-toolkit/','Free calculater/index.html','thankyou.html','account.html','index.html'];
 for(let index=1;index<=12;index++) allowedReturn.push('BOOK-'+index+'/index.html');
 const REDIRECT_AFTER_LOGIN = preferredPage.origin===mainPage.origin &&
   allowedReturn.some(name=>preferredPage.pathname===new URL(name,mainPage).pathname) ? preferredPage.href : mainPage.href;
@@ -36,6 +36,7 @@ function setOpen(open) {
   else { loginForm.setAttribute("inert", ""); signupForm.removeAttribute("inert"); }
   setMsg(msgLogin, ""); setMsg(msgSignup, "");
 }
+setOpen(new URLSearchParams(location.search).get('mode')!=='signup');
 toLogin.addEventListener("click", () => { if (!card.classList.contains("open")) setOpen(true); });
 toSignup.addEventListener("click", () => { if (card.classList.contains("open")) setOpen(false); });
 
@@ -66,7 +67,7 @@ function setupOtp(form, mode, msgEl) {
 
   function resetVerifyBtn() {
     clearInterval(timer);
-    vbtn.disabled = false; vbtn.textContent = "Verify"; vbtn.className = "verify";
+    vbtn.disabled = false; vbtn.textContent = "Send code"; vbtn.className = "verify";
   }
   function startCooldown(sec) {
     let n = sec;
@@ -99,7 +100,7 @@ function setupOtp(form, mode, msgEl) {
     const { error } = result;
     if (error) { resetVerifyBtn(); return toast(error.message, "err", 3000); }
 
-    sentTo = e;
+    sentTo = e; otp.parentElement.hidden = false;
     toast("OTP sent successfully", "ok");
     startCooldown(30);
     otp.value = ""; otp.focus();
@@ -112,7 +113,7 @@ function setupOtp(form, mode, msgEl) {
     if (verifiedEmail) return;
     if (!sentTo || sentTo !== email.value.trim()) {
       otp.value = "";
-      return toast("Click Verify to get an OTP first", "err");
+      return toast("Choose Send code first", "err");
     }
     if (!ensureConfigured()) return;
 
@@ -147,10 +148,11 @@ function setupOtp(form, mode, msgEl) {
 
   // Changing the email after verifying cancels the verification
   email.addEventListener("input", () => {
-    if (verifiedEmail && email.value.trim() !== verifiedEmail) {
+    if (sentTo && email.value.trim() !== sentTo) {
+      const wasVerified=!!verifiedEmail; otp.parentElement.hidden=true;
       verifiedEmail = null; sentTo = null; otp.readOnly = false; otp.value = "";
       resetVerifyBtn();
-      if (supabaseClient) supabaseClient.auth.signOut();
+      if (wasVerified && supabaseClient) supabaseClient.auth.signOut({scope:"local"});
     }
   });
 

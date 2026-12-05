@@ -255,7 +255,7 @@ Deno.serve(async request=>{
     requireValue(uuid.test(body.id) && Array.isArray(body.books) && body.books.length>0 && body.books.length<=20 &&
       body.books.every((s:unknown)=>typeof s==="string" && /^[a-z0-9-]{1,80}$/.test(s)) &&
       /^[6-9]\d{9}$/.test(body.phone) && typeof body.name==="string" && body.name.trim().length>0 && body.name.length<=100 &&
-      Number.isSafeInteger(body.expectedAmount) && body.expectedAmount>=100 && Number.isInteger(body.bits) && body.bits>=0 && body.bits<=100000 && typeof body.coupon==="string" && body.coupon.length<=32,400,"Check your order details.");
+      Number.isSafeInteger(body.expectedAmount) && body.expectedAmount>=0 && Number.isInteger(body.bits) && body.bits>=0 && body.bits<=100000 && typeof body.coupon==="string" && body.coupon.length<=32,400,"Check your order details.");
     const ord=await database("rpc/bv_prepare",{p_user:user.id,p_id:body.id,p_books:body.books,p_coupon:body.coupon.toUpperCase(),p_bits:body.bits,p_expected:body.expectedAmount});
     if(guest)requireValue(ord.id===body.id,409,"Another checkout is already open for this email and book. Sign in to check Order History.");
     requireValue(ord.amount===body.expectedAmount,409,"The total changed. Refresh checkout.");

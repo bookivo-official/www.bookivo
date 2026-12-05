@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="animated-gradient-bg">
-  <main class="page">
+  <main class="page"><a class="store-return" href="../index.html">← BOOKIVO</a>
 
     <!-- LEFT: white 4:5 block holding image.png -->
     <section class="hero" aria-hidden="true">
@@ -26,11 +26,11 @@
         <button class="signup-title" id="toSignup" type="button">Sign up</button>
         <form class="signup-form" id="signupForm" novalidate>
           <input type="text" name="username" placeholder="User name" aria-label="User name" autocomplete="username" required>
-          <div class="field">
-            <input type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
-            <button class="verify" type="button" aria-label="Send OTP to this email">Verify</button>
+          <label class="email-label" for="signupEmail">Email address</label><div class="field">
+            <input id="signupEmail" type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+            <button class="verify" type="button" aria-label="Send OTP to this email">Send code</button>
           </div>
-          <input type="text" name="otp" placeholder="Enter OTP" aria-label="Enter OTP" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required>
+          <label class="otp-label" hidden>Six-digit code<input type="text" name="otp" placeholder="Enter OTP" aria-label="Enter OTP" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required></label>
           <button class="btn" type="submit">Sign up</button>
           <div class="or">or</div>
           <button class="google" type="button" data-google>
@@ -45,11 +45,11 @@
       <div class="login" id="login">
         <button class="login-title" id="toLogin" type="button" aria-expanded="false" aria-controls="loginForm">Login</button>
         <form class="login-form" id="loginForm" novalidate inert>
-          <div class="field">
-            <input type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
-            <button class="verify" type="button" aria-label="Send OTP to this email">Verify</button>
+          <label class="email-label" for="loginEmail">Email address</label><div class="field">
+            <input id="loginEmail" type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+            <button class="verify" type="button" aria-label="Send OTP to this email">Send code</button>
           </div>
-          <input type="text" name="otp" placeholder="Enter OTP" aria-label="Enter OTP" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required>
+          <label class="otp-label" hidden>Six-digit code<input type="text" name="otp" placeholder="Enter OTP" aria-label="Enter OTP" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required></label>
           <button class="btn" type="submit">Login</button>
           <div class="or">or</div>
           <button class="google" type="button" data-google>

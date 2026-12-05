@@ -117,7 +117,7 @@
 })(typeof window !== 'undefined' ? window : null, function () {
   const COUPONS = Object.freeze({ BOOKIVO: 2, WELCOME10: 10, NEWYEAR15: 15, FESTIVE20: 20 });
   const SCRATCH_ODDS = Object.freeze([{ pages: 8, weight: 10 }, { pages: 10, weight: 50 }, { pages: 12, weight: 25 }, { pages: 16, weight: 15 }]);
-  function clampPercent(value) { return Math.max(0, Math.min(20, Number(value) || 0)); }
+  function clampPercent(value) { return Math.max(0, Math.min(100, Number(value) || 0)); }
   function getISTDate(date) {
     const d = new Date(date);
     const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
@@ -138,7 +138,7 @@
     const offers=typeof window!=='undefined' ? window.bookivoSettings?.offers : input.offers;
     if(mode==='coupon' && offers && code){
       const offer=offers.find(o=>o.code===code && code!=='PARTNER_PATTERN') || (/^BOOKIVO\d{3,}$/.test(code) && offers.find(o=>o.code==='PARTNER_PATTERN'));
-      let remaining=Math.min(offer?.cap??Infinity,Math.max(0,subtotal*100-100));
+      let remaining=Math.min(offer?.cap??Infinity,Math.max(0,subtotal*100-(offer?.percent===100 ? 0 : 100)));
       const byId=new Map();
       for(const item of [...items].sort((a,b)=>String(a.id).localeCompare(String(b.id)))){
         const price=Math.round(item.price*100);
@@ -165,7 +165,7 @@
       const balance = Math.max(0, Math.floor(Number(input.pagesBalance) || 0));
       const maxAllowed = items.reduce((sum, item) => {
         const price = Math.max(0, Math.floor(Number(item.price) || 0));
-        return sum + (price > 99 ? Math.floor(price * 0.19) : 0);
+        return sum + (price > 99 ? Math.floor(price * 0.20) : 0);
       }, 0);
       requestedPages = Math.min(requestedPages, balance, maxAllowed);
       label = requestedPages ? 'Bookivo Pages' : '';
@@ -178,10 +178,9 @@
       if (couponRate && String(input.couponCode).trim().toUpperCase()==='BOOKIVO') discount = price > 100 ? Math.round(price * 2) / 100 : 0;
       else if (mode === 'coupon' && couponRate) discount = Math.floor(price * clampPercent(couponRate) / 100);
       if (mode === 'pages' && price > 99) {
-        discount = Math.min(pagesLeft, Math.floor(price * 0.19));
+        discount = Math.min(pagesLeft, Math.floor(price * 0.20));
         pagesLeft -= discount; pagesUsed += discount;
       }
-      discount = Math.min(discount, Math.floor(price * clampPercent(20) / 100));
       return { id: item.id, title: item.title, price, discount, total: price - discount };
     });
     const discountTotal = lines.reduce((sum, line) => sum + line.discount, 0);
@@ -241,7 +240,7 @@
         { q: 'Instant Delivery', a: 'After BOOKIVO confirms your payment, open My Shelf using the same account. Select the cookbook to start reading or return to a saved page.' },
         { q: 'Are the recipes beginner friendly?', a: 'Yes. The recipes use clear, step-by-step instructions and familiar ingredients to help new cooks feel comfortable in the kitchen.' }
       ],
-      sampleUrl: 'BOOK-1/index.html#galleryMain', fileUrl: '', isReal: true,
+      sampleUrl: 'the-cookbook-99-recipes/#galleryMain', fileUrl: '', isReal: true,
       beforeAfter: { before: 'images/before.png', after: 'images/after.png' }
     };
   const portraitBook = {
@@ -259,6 +258,9 @@
     sampleUrl: '', fileUrl: '', isReal: true
   };
   const toolkitBook = {"id": "book-3", "slug": "ai-toolkit", "title": "The AI Toolkit: Turn Everyday Tasks into Done", "subtitle": "10 powerful free AI tools. One practical beginner\u2019s guide.", "author": "the_samsonpaul", "category": "Self Growth", "tags": ["AI", "productivity", "beginner", "tools", "workflows"], "price": 199, "mrp": 199, "pages": 38, "format": "Downloadable PDF", "language": "English", "badges": ["new"], "releasedAt": "2026-11-22", "folder": "BOOK-3", "cover": "images/toolkit-cover.webp", "gallery": ["BOOK-3/images/hero.png", "BOOK-3/images/inside.png", "BOOK-3/images/journey.png", "BOOK-3/images/learn.png", "BOOK-3/images/beginners.png"], "preview": [], "description": "Go from \u201cwhere do I start?\u201d to your first useful AI project. This 38-page guide brings together ten tool walkthroughs, twelve reusable prompts, five practical workflows and a seven-day action plan.", "learn": ["Understand what each of ten AI tools can do and how to get started.", "Follow practical steps for summaries, visuals, content and small apps.", "Adapt twelve reusable prompts and combine tools into five workflows.", "Build a habit with a seven-day plan and learn about privacy, licences and free-plan limits."], "chapters": [{"title": "Start with confidence", "subtitle": "Before you start, five ground rules and a quick way to choose your first tool."}, {"title": "Ten guided tool walkthroughs", "subtitle": "Practical introductions and setup steps for learning, content creation and productivity."}, {"title": "Put the tools to work", "subtitle": "Five workflows, an at-a-glance comparison and twelve reusable prompts."}, {"title": "Build your own routine", "subtitle": "A seven-day action plan and realistic guidance about changing free plans."}], "faq": [{"q": "What will I receive?", "a": "A 38-page PDF ebook. Download it after successful payment or later from My Shelf."}, {"q": "Can I read this ebook inside BOOKIVO?", "a": "This title is download-only. Open the downloaded PDF in your preferred PDF reader."}, {"q": "Are the AI tools free forever?", "a": "No guarantee. The guide explains free plans and their limits; providers can change pricing, availability and usage terms."}], "sampleUrl": "", "fileUrl": "https://raw.githubusercontent.com/bookivo-official/book3/main/BOOKIVO-AI-Toolkit.pdf", "downloadOnly": true, "isReal": true};
+  cookbook.url='the-cookbook-99-recipes/';
+  portraitBook.url='25-ai-prompts-for-cinematic-portraits/';
+  toolkitBook.url='the-ai-toolkit/';
   cookbook.folder = 'BOOK-1';
 
   w.Bookivo.Data = w.Bookivo.Data || {};
@@ -277,9 +279,9 @@
 (function (w) {
   w.Bookivo.Data = w.Bookivo.Data || {};
   w.Bookivo.Data.faq = [
-    { group: 'Buying and delivery', q: 'How do I buy an ebook?', a: 'Open a book page and choose Buy Now, or add the book to your cart and continue to checkout. Enter your contact details, verify your email, then follow the payment steps shown there.' },
-    { group: 'Buying and delivery', q: 'How is my ebook delivered?', a: 'After payment is confirmed, open My Shelf with the account used at checkout. Your ebook appears under Next Up and opens in the BOOKIVO reader.' },
-    { group: 'Buying and delivery', q: 'Can I buy without an account?', a: 'Sign in before checkout so BOOKIVO can add the book to your personal shelf. Use the same account on another device to find your books and saved page.' },
+    { group: 'Buying and delivery', q: 'How do I buy an ebook?', a: 'Open a book page and choose Buy Now, or add the book to your cart and continue to checkout. Enter your checkout details, then follow the payment steps shown there.' },
+    { group: 'Buying and delivery', q: 'How is my ebook delivered?', a: 'After your order is confirmed, use the link on the confirmation page. Sign in with your checkout email to read the cookbook or portrait guide on My Shelf. The AI Toolkit is a downloadable PDF.' },
+    { group: 'Buying and delivery', q: 'Can I buy without an account?', a: 'Yes. You can order as a guest. Use an email you can access. Sign in with that email later to open My Shelf.' },
     { group: 'Buying and delivery', q: 'What file format are ebooks?', a: 'Bookivo ebook listings show the available format and page details on each product page. Purchased shelf editions open in the online reader on phones, tablets and computers.' },
     { group: 'Buying and delivery', q: 'Can I read a book on my phone?', a: 'Yes. Sign in on your phone and open the book from My Shelf. The reader shows one page at a time and saves your place as you turn pages.' },
     { group: 'Bookivo Bits', q: 'What are Bookivo Bits?', a: 'Bookivo Bits are reward credits that can be used as a discount on eligible books. One Bit is worth ₹1 in discount value, subject to the limits shown at checkout.' },
@@ -288,10 +290,10 @@
     { group: 'Bookivo Bits', q: 'Can I use Bits with a coupon code?', a: 'No. One order can use either Bookivo Bits or a coupon code, not both together. Selecting one option hides the other and the checkout recalculates the total.' },
     { group: 'Coupons', q: 'How do I get a coupon code?', a: 'Bookivo coupon codes may be shared through official Bookivo promotions and social channels. Check the offer terms and expiry details that come with a code before applying it.' },
     { group: 'Coupons', q: 'How do I apply a coupon?', a: 'Choose the coupon option in checkout, enter the code and select Apply. If it is valid for the books in your order, the discount and updated total will appear before you pay.' },
-    { group: 'Coupons', q: 'Is there a maximum coupon discount?', a: 'Coupon discounts are limited to 20% of each eligible book’s price. A specific offer may set a lower limit, expiry date or other conditions, which will be shown with that offer.' },
+    { group: 'Coupons', q: 'Is there a maximum coupon discount?', a: 'Each code has its own discount, eligible titles and conditions. Special offers can cover up to 100% of the eligible price. The 20% limit applies to Bookivo Bits.' },
     { group: 'Coupons', q: 'Can I use more than one coupon?', a: 'Only one coupon code can be applied to an order. Bookivo Bits are also a separate discount option and cannot be combined with a coupon on the same order.' },
     { group: 'Accounts', q: 'How do I sign up?', a: 'Choose Sign in or Create an account and follow the steps on the Bookivo account page. Use an email address you can access so you can verify it and receive order updates.' },
-    { group: 'Accounts', q: 'How do I reset my password?', a: 'Bookivo account access uses an email verification code rather than a password. Request a new code from the sign-in page whenever you need to access your account.' },
+    { group: 'Accounts', q: 'How do I get a new sign-in code?', a: 'Bookivo account access uses an email verification code rather than a password. Request a new code from the sign-in page whenever you need to access your account.' },
     { group: 'Reviews', q: 'Who can leave a book review?', a: 'Reviews are available to people whose account has a completed purchase of that book. If you have bought it and still cannot review it, contact support with your order details.' },
     { group: 'Policies', q: 'What is the refund policy?', a: 'Digital ebook purchases are not refundable for a change of mind. If you have a duplicate payment, a delivery problem or a file that will not open, contact Bookivo support with your order ID.' },
     { group: 'Policies', q: 'Is Bookivo financial content personal advice?', a: 'No. Financial books are for general educational purposes and use illustrative examples. They are not tailored investment, tax or legal advice; consider a qualified professional for personal decisions.' }
@@ -332,11 +334,11 @@
         },
         {
           heading: '3. Discounts & Bookivo Bits',
-          body: 'BOOKIVO may offer promotional discounts, special offers and Bookivo Bits as part of its customer rewards programme. Only one discount type may be applied to an order, and no individual order line may receive a discount exceeding 20%. Bookivo Bits have no monetary or cash value, cannot be transferred, exchanged or withdrawn, and may be subject to programme changes, limitations and expiry conditions communicated under the applicable programme terms.'
+          body: 'BOOKIVO may offer promotional discounts, special offers and Bookivo Bits as part of its customer rewards programme. Only one discount type may be applied to an order, and Bookivo Bits can cover up to 20% of each eligible ebook. Coupon discounts depend on the code and can reach 100% on eligible titles. Bookivo Bits have no monetary or cash value, cannot be transferred, exchanged or withdrawn, and may be subject to programme changes, limitations and expiry conditions communicated under the applicable programme terms.'
         },
         {
           heading: '4. Payments & Digital Delivery',
-          body: 'Payments for eligible purchases are intended to be processed securely through Cashfree or other payment providers officially supported by BOOKIVO. Once payment is successfully confirmed, the purchased digital ebook is intended to become available through the customer’s account or designated delivery method. Customers should ensure that their account details and internet connection are correct when accessing purchased content. The current frontend preview may simulate checkout and does not collect or process actual payment details.'
+          body: 'Payments for eligible purchases are intended to be processed securely through Cashfree or other payment providers officially supported by BOOKIVO. Once payment is successfully confirmed, the purchased digital ebook is intended to become available through the customer’s account or designated delivery method. Customers should ensure that their account details and internet connection are correct when accessing purchased content. A fully discounted order can be confirmed without a payment.'
         },
         {
           heading: '5. Limitation of Liability',
@@ -806,7 +808,7 @@
 (function (w) {
   const D=w.Bookivo.Dom, F=w.Bookivo.Format;
   function cover(book, priority=false) { if(book.cover)return `<img src="${D.escapeHTML(book.cover)}" alt="Cover of ${D.escapeHTML(book.title)}" loading="${priority?'eager':'lazy'}" fetchpriority="${priority?'high':'auto'}"  decoding="async">`; const c=book.category==='Financials'?'#17306e':book.category==='Self Care'?'#1a9be6':'#2f6bea'; return `<div class="generated-cover" style="--cover:${c}"><span>BOOKIVO</span><strong>${D.escapeHTML(book.title)}</strong><small>${D.escapeHTML(book.category)}</small></div>`; }
-  function html(book) { const rating=book.ratingSummary||{average:0,count:0};const inCart=w.Bookivo.CartStore.has(book.id);const detailUrl=book.folder?`${D.escapeHTML(book.folder)}/index.html`:`book.html?slug=${encodeURIComponent(book.slug)}`;const badges=(book.badges||[]).map(b=>`<span class="badge">${D.escapeHTML(b==='new'?'New':'Bestseller')}</span>`).join('');const book1=book.id==='cookbook';const showMrp=book1||(book.mrp>book.price);return `<article class="book-card"><a class="book-card__cover" href="${detailUrl}">${cover(book)}${badges?`<span class="book-badges">${badges}</span>`:''}</a><div class="book-card__body"><a class="book-card__title" href="${detailUrl}">${D.escapeHTML(book.title)}</a><p class="book-card__author">by ${D.escapeHTML(book.author)}</p><div class="book-card__rating">${w.Bookivo.Rating.html(rating.average)} <span>${rating.count?`(${rating.count})`:'New'}</span></div><div class="book-card__price"><strong>${F.rupees(book.price)}</strong>${showMrp?`<del>${F.rupees(book.mrp)}</del><em class="${book1?'book1-offer':''}">${book1?'50% OFF':`${F.discount(book.price,book.mrp)}% off`}</em>`:''}</div>${document.body.dataset.page==='home'?'':`<button class="icon-button add-book" type="button" data-add-book="${D.escapeHTML(book.id)}" aria-label="${inCart?'In cart':'Add to cart'}: ${D.escapeHTML(book.title)}">${inCart?'In cart ✓':'＋ Add to cart'}</button>`}</div></article>`; }
+  function html(book) { const rating=book.ratingSummary||{average:0,count:0};const inCart=w.Bookivo.CartStore.has(book.id);const detailUrl=book.url || `book.html?slug=${encodeURIComponent(book.slug)}`;const badges=(book.badges||[]).map(b=>`<span class="badge">${D.escapeHTML(b==='new'?'New':'Bestseller')}</span>`).join('');const book1=book.id==='cookbook';const showMrp=book1||(book.mrp>book.price);return `<article class="book-card"><a class="book-card__cover" href="${detailUrl}">${cover(book)}${badges?`<span class="book-badges">${badges}</span>`:''}</a><div class="book-card__body"><a class="book-card__title" href="${detailUrl}">${D.escapeHTML(book.title)}</a><p class="book-card__author">by ${D.escapeHTML(book.author)}</p><div class="book-card__rating">${w.Bookivo.Rating.html(rating.average)} <span>${rating.count?`(${rating.count})`:'New'}</span></div><div class="book-card__price"><strong>${F.rupees(book.price)}</strong>${showMrp?`<del>${F.rupees(book.mrp)}</del><em class="${book1?'book1-offer':''}">${book1?'50% OFF':`${F.discount(book.price,book.mrp)}% off`}</em>`:''}</div>${document.body.dataset.page==='home'?'':`<button class="icon-button add-book" type="button" data-add-book="${D.escapeHTML(book.id)}" aria-label="${inCart?'In cart':'Add to cart'}: ${D.escapeHTML(book.title)}">${inCart?'In cart ✓':'＋ Add to cart'}</button>`}</div></article>`; }
   function skeleton(){return w.Bookivo.Skeleton.book();}
   function renderGrid(books){return (books||[]).map(html).join('');}
   w.Bookivo.BookCard={html,skeleton,renderGrid,cover};
@@ -881,139 +883,6 @@
     });
   }
   w.Bookivo.Contact = { init, open: () => w.Bookivo.Modal.open('contactModal') };
-})(window);
-;
-// js/components/chat.js
-'use strict';
-(function (w) {
-  const B = w.Bookivo;
-  const script = document.currentScript;
-  const stylesheet = new URL('../../css/prime.css', script.src);
-  function init(auth) {
-    if (document.getElementById('chatModal')) return;
-    const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = stylesheet.href;
-    document.head.append(css);
-    const actions = document.querySelector('.floating-actions');
-    const mount = actions || document.body;
-    mount.insertAdjacentHTML('beforeend', '<button class="chat-fab" type="button" aria-controls="chatModal" aria-expanded="false" data-chat-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-3.3-.7L4 20l1.3-3.6A7.3 7.3 0 0 1 4 12C4 7.8 7.6 4.5 12 4.5s8 3.1 8 7Z"></path></svg><span>Chat PRIME</span></button>');
-    const launcher = mount.querySelector('.chat-fab');
-    if (!actions) launcher.classList.add('prime-standalone');
-
-    const panel = document.createElement('aside');
-    panel.id = 'chatModal';
-    panel.className = 'chat-card';
-    panel.hidden = true;
-    panel.setAttribute('aria-label','Chat PRIME');
-    panel.innerHTML = `
-      <header class="prime-header">
-        <button type="button" class="prime-close" aria-label="Close Chat PRIME">×</button>
-        <p>PRIME</p><h2>Hi, there 👋</h2><p class="chat-intro">How can I help you today?</p>
-      </header>
-      <div class="chat-body">
-        <button class="suggest-toggle" type="button" aria-expanded="false" aria-controls="primeQueries">Suggested Queries ↗</button>
-        <div class="chat-chips" id="primeQueries" hidden><button>How do I get my ebook?</button><button>How do Bookivo Bits work?</button><button>How do coupons work?</button><button>Contact support</button></div>
-        <div class="chat-messages" role="log" aria-live="polite" aria-label="Conversation"></div>
-        <p class="chat-limit"></p>
-        <form data-chat-form><input name="message" placeholder="Ask me about Bookivo..." aria-label="Message" maxlength="500" required><button class="chat-send" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"></path></svg></button></form>
-      </div>`;
-    document.body.append(panel);
-    const form = panel.querySelector('form'), input = form.elements.message;
-    const messages = panel.querySelector('.chat-messages'), close = panel.querySelector('.prime-close');
-    const chips = panel.querySelector('.chat-chips'), suggest = panel.querySelector('.suggest-toggle');
-    const storage = B.Storage;
-    let account, history, draftKey, standaloneAccount = null, ready = !auth;
-    function bubble(role,text) {
-      const item = document.createElement('p');
-      item.className = 'chat-bubble chat-bubble--' + role;
-      item.textContent = text;
-      messages.append(item);
-    }
-    function restoreConversation() {
-      account = B.AuthStore ? B.AuthStore.get()?.id || null : standaloneAccount;
-      storage.sessionWrite('prime_account',account);
-      draftKey = 'prime_draft_' + (account || 'guest');
-      history = storage.sessionRead('prime_messages_' + (account || 'guest'),[]);
-      messages.replaceChildren();
-      bubble('bot','Hi there 👋 I’m PRIME. Ask me about books, delivery, Bookivo Bits or coupons.');
-      for (const item of history) bubble(item.role,item.text);
-      input.value = storage.sessionRead(draftKey,'');
-      messages.scrollTop = messages.scrollHeight;
-    }
-    function position() {
-      if (panel.hidden) return;
-      // Use layout coordinates, not a hover-transformed anchor. Keyboard resizing must not move the dock in a loop.
-      const viewport = w.visualViewport;
-      const visibleBottom = viewport ? viewport.offsetTop + viewport.height : innerHeight;
-      const anchorBottom = parseFloat(getComputedStyle(actions || launcher).bottom) || 10;
-      const bottom = Math.max(innerHeight-visibleBottom+8, anchorBottom+launcher.offsetHeight+8);
-      panel.style.setProperty('--prime-right', (innerWidth <= 760 ? 10 : 16)+'px');
-      panel.style.setProperty('--prime-bottom', bottom+'px');
-      panel.style.setProperty('--prime-space', Math.max(160,innerHeight-bottom-(viewport?.offsetTop || 0)-12)+'px');
-    }
-    async function refreshLimit() {
-      const left = await B.Api.chat.remaining();
-      panel.querySelector('.chat-limit').textContent = left + ' replies left this hour';
-      input.disabled = form.querySelector('button').disabled = left <= 0;
-    }
-    function show(open) {
-      panel.hidden = !open;
-      launcher.setAttribute('aria-expanded',String(open));
-      if (open) { position(); messages.scrollTop = messages.scrollHeight; void refreshLimit().catch(()=>{ panel.querySelector('.chat-limit').textContent='Unable to check availability. Please try again.'; }); }
-    }
-    function restore() { if (!ready) return; restoreConversation(); show(storage.sessionRead('prime_open',false)); }
-    document.addEventListener('click',event=>{
-      if (ready && event.target.closest('[data-chat-open]')) {
-        storage.sessionWrite('prime_open',true);
-        show(true);
-        close.focus({preventScroll:true});
-      }
-    });
-    close.onclick = () => {
-      storage.sessionWrite('prime_open',false);
-      show(false);
-      launcher.focus({preventScroll:true});
-    };
-    suggest.onclick = () => { chips.hidden = !chips.hidden; suggest.setAttribute('aria-expanded',String(!chips.hidden)); };
-    chips.onclick = event => {
-      const choice = event.target.closest('button');
-      if (choice) { input.value = choice.textContent; form.requestSubmit(); }
-    };
-    input.oninput = () => storage.sessionWrite(draftKey,input.value);
-    form.onsubmit = async event => {
-      event.preventDefault();
-      const text = input.value.trim();
-      if (!text || input.disabled) return;
-      input.value = '';
-      storage.sessionWrite(draftKey,'');
-      const owner = account;
-      let reply;
-      try { reply = (await B.Api.chat.send(text,history)).reply; }
-      catch (err) { reply = err.message; }
-      if (owner !== account) return;
-      history.push({role:'user',text},{role:'bot',text:reply});
-      storage.sessionWrite('prime_messages_' + (account || 'guest'),history);
-      bubble('user',text); bubble('bot',reply);
-      messages.scrollTop = messages.scrollHeight;
-      await refreshLimit();
-    };
-    w.addEventListener('pageshow',restore);
-    w.addEventListener('resize',position);
-    w.visualViewport?.addEventListener('resize',position);
-    css.addEventListener('load',position);
-    B.AuthStore?.subscribe(()=>{ if ((B.AuthStore.get()?.id || null) !== account) restore(); });
-    if (auth) auth.onAuthStateChange((_event,session)=>{
-      const next = session?.user?.id || null;
-      if (!ready || next !== standaloneAccount) {
-        standaloneAccount = next;
-        ready = true;
-        restore();
-      }
-    });
-    restore();
-  }
-  B.Chat = { init };
 })(window);
 ;
 // js/components/confetti.js
@@ -1271,7 +1140,7 @@
   let modal,form,currentItems=[],activeMode='pages',auto19=false,appliedCoupon='';
   const $=selector=>modal&&modal.querySelector(selector);
   const nowIST=()=>new Date();
-  const maxPageDiscount=()=>currentItems.reduce((sum,book)=>sum+(book.price>99?Math.floor(book.price*.19):0),0);
+  const maxPageDiscount=()=>currentItems.reduce((sum,book)=>sum+(book.price>99?Math.floor(book.price*.20):0),0);
   function draft(){return{name:form.elements.name.value,email:form.elements.email.value,phone:form.elements.phone.value,coupon:form.elements.coupon.value,pages:form.elements.pages.value,mode:activeMode};}
   function saveDraft(){B.Storage.write('checkout_draft',draft());}
   function setMode(mode){activeMode=mode;const coupon=$('[data-select-discount="coupon"]'),pages=$('[data-select-discount="pages"]');coupon.setAttribute('aria-pressed',String(mode==='coupon'));pages.setAttribute('aria-pressed',String(mode==='pages'));coupon.classList.toggle('is-selected',mode==='coupon');pages.classList.toggle('is-selected',mode==='pages');$('.coupon-row').hidden=mode!=='coupon';$('.pages-input').hidden=mode!=='pages';if(mode!=='coupon'&&form.elements.coupon.value!=='TODAY_IS_19')$('.discount-message').textContent='';updatePricing();saveDraft();}
@@ -1293,7 +1162,7 @@
     if(auto19)explainer.textContent='Bookivo Bits are unavailable while an automatic coupon is applied.';
     else if(!signedIn)explainer.textContent='Sign in to use Bookivo Bits.';
     else if(maxPageDiscount()<=0)explainer.textContent='Bookivo Bits are not available for these items. Choose a coupon to save.';
-    else if(activeMode==='pages')explainer.textContent=`1 Bit = ₹1 discount. Using ${result.pagesUsed} Bits saves ${B.Format.rupees(result.pagesUsed)} (up to 19% on eligible books).`;
+    else if(activeMode==='pages')explainer.textContent=`1 Bit = ₹1 discount. Using ${result.pagesUsed} Bits saves ${B.Format.rupees(result.pagesUsed)} (up to 20% on eligible books).`;
     else explainer.textContent=`Use Bookivo Bits for up to ${B.Format.rupees(maxPageDiscount())} off eligible books. Choose Bits or a coupon.`;
     if(result.warnings.length){$('.discount-message').textContent=result.warnings[0];$('.discount-message').classList.remove('is-success');}
     B._lastPricing=result;return result;
@@ -1400,7 +1269,28 @@
         await B.Shell.init();
         if (B.AuthStore.get()) B.Api.pages.getBalance().catch(() => {});
         if (page !== 'lp') B.Contact.init();
-        B.Chat.init();
+        let chatLoading;
+        function loadChat(){
+          if (!chatLoading) {
+            chatLoading=new Promise((resolve,reject)=>{
+              const script=document.createElement('script');
+              script.src=new URL('js/components/chat.js',document.baseURI);
+              script.onload=()=>{B.Chat.init();resolve();};
+              script.onerror=()=>{chatLoading=null;reject(new Error('Chat could not load.'));};
+              document.head.append(script);
+            });
+          }
+          return chatLoading;
+        }
+        document.addEventListener('click',event=>{
+          if (!B.Chat && event.target.closest('[data-chat-open]')) {
+            B.Storage.sessionWrite('prime_open',true);
+            loadChat().catch(()=>B.Toast.show('Chat could not load. Please try again.','error'));
+          }
+        },true);
+        const idleChat=()=>loadChat().catch(()=>{});
+        if (window.requestIdleCallback) window.requestIdleCallback(idleChat,{timeout:500});
+        else setTimeout(idleChat,0);
         B.Checkout.init();
         B.Accordion?.init();
       }

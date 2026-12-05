@@ -6,7 +6,7 @@ const source=fileURLToPath(new URL('../',import.meta.url));
 const output=resolve(process.argv[2] || join(source,'dist'));
 await mkdir(output,{recursive:true});
 if((await readdir(output)).length) throw Error('Choose an empty output folder.');
-const publicFiles=['css','js','reader','images','downloads','sign in','Free calculater','assets','favicon.png','style.css','supabase-config.js'];
+const publicFiles=['the-cookbook-99-recipes', '25-ai-prompts-for-cinematic-portraits', 'the-ai-toolkit','css','js','reader','images','downloads','sign in','Free calculater','assets','favicon.png','style.css','supabase-config.js'];
 for(const file of await readdir(source)){
   if(!publicFiles.includes(file) && !/^(BOOK-(?:[1-9]|1[0-2])|[\w-]+\.html)$/.test(file))continue;
   if(file==='design-system.html') continue;

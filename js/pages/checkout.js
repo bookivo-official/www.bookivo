@@ -4,7 +4,7 @@
   let modal,form,currentItems=[],activeMode='pages',auto19=false,appliedCoupon='';
   const $=selector=>modal&&modal.querySelector(selector);
   const nowIST=()=>new Date();
-  const maxPageDiscount=()=>currentItems.reduce((sum,book)=>sum+(book.price>99?Math.floor(book.price*.19):0),0);
+  const maxPageDiscount=()=>currentItems.reduce((sum,book)=>sum+(book.price>99?Math.floor(book.price*.20):0),0);
   function draft(){return{name:form.elements.name.value,email:form.elements.email.value,phone:form.elements.phone.value,coupon:form.elements.coupon.value,pages:form.elements.pages.value,mode:activeMode};}
   function saveDraft(){B.Storage.write('checkout_draft',draft());}
   function setMode(mode){activeMode=mode;const coupon=$('[data-select-discount="coupon"]'),pages=$('[data-select-discount="pages"]');coupon.setAttribute('aria-pressed',String(mode==='coupon'));pages.setAttribute('aria-pressed',String(mode==='pages'));coupon.classList.toggle('is-selected',mode==='coupon');pages.classList.toggle('is-selected',mode==='pages');$('.coupon-row').hidden=mode!=='coupon';$('.pages-input').hidden=mode!=='pages';if(mode!=='coupon'&&form.elements.coupon.value!=='TODAY_IS_19')$('.discount-message').textContent='';updatePricing();saveDraft();}
@@ -26,7 +26,7 @@
     if(auto19)explainer.textContent='Bookivo Bits are unavailable while an automatic coupon is applied.';
     else if(!signedIn)explainer.textContent='Sign in to use Bookivo Bits.';
     else if(maxPageDiscount()<=0)explainer.textContent='Bookivo Bits are not available for these items. Choose a coupon to save.';
-    else if(activeMode==='pages')explainer.textContent=`1 Bit = ₹1 discount. Using ${result.pagesUsed} Bits saves ${B.Format.rupees(result.pagesUsed)} (up to 19% on eligible books).`;
+    else if(activeMode==='pages')explainer.textContent=`1 Bit = ₹1 discount. Using ${result.pagesUsed} Bits saves ${B.Format.rupees(result.pagesUsed)} (up to 20% on eligible books).`;
     else explainer.textContent=`Use Bookivo Bits for up to ${B.Format.rupees(maxPageDiscount())} off eligible books. Choose Bits or a coupon.`;
     if(result.warnings.length){$('.discount-message').textContent=result.warnings[0];$('.discount-message').classList.remove('is-success');}
     B._lastPricing=result;return result;

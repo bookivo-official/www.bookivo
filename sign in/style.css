@@ -233,3 +233,11 @@ input[name="otp"]::placeholder{letter-spacing:0}
  .page{margin:0}.card{height:min(590px,calc(100svh - 24px));min-height:480px}
  .signup{padding-top:30px}.signup-form{margin-top:22px;gap:13px}.login-form{margin-top:32px;gap:13px}
 }
+
+html,body{overflow-x:clip}
+.store-return{position:fixed;top:6px;left:12px;z-index:5;color:white;font-weight:600}
+.email-label,.otp-label{font-size:14px;line-height:1.25;text-align:left}
+.email-label{margin-bottom:-8px}
+.otp-label input{display:block;width:100%;margin-top:4px}
+.otp-label[hidden]{display:none}
+@media(max-width:860px){.card{height:min(540px,calc(100svh - 42px))}.store-return{position:absolute}}

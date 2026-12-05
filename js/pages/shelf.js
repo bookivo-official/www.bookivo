@@ -18,7 +18,7 @@
       return `<a class="shelf-volume ${arrivals.has(book.id)?'arriving':''}" href="read.html?book=${encodeURIComponent(book.id)}" title="${esc(book.title)}"><img src="${esc(book.cover)}" alt="${esc(book.title)}"><span>${book.id==='book-3'?'Download PDF':started?'Continue · p. '+row.last_page:row.reading_status==='finished'?'Read again':'Start reading'}</span>${started?`<progress value="${row.last_page}" max="${book.pages}" aria-label="Reading progress"></progress>`:''}</a>`;
     }
     function invite(){
-      return `<a class="shelf-volume shelf-discovery" href="${esc(discovery.folder)}/index.html" aria-label="Explore ${esc(discovery.title)}, ₹25"><img src="${esc(discovery.cover)}" alt=""><span>Add to your collection · ₹25</span><b>Explore book →</b></a>`;
+      return `<a class="shelf-volume shelf-discovery" href="${esc(discovery.url)}" aria-label="Explore ${esc(discovery.title)}, ₹25"><img src="${esc(discovery.cover)}" alt=""><span>Add to your collection · ₹25</span><b>Explore book →</b></a>`;
     }
     function render(){
       const term=search.value.toLocaleLowerCase().trim();

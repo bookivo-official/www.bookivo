@@ -6,7 +6,7 @@
 })(typeof window !== 'undefined' ? window : null, function () {
   const COUPONS = Object.freeze({ BOOKIVO: 2, WELCOME10: 10, NEWYEAR15: 15, FESTIVE20: 20 });
   const SCRATCH_ODDS = Object.freeze([{ pages: 8, weight: 10 }, { pages: 10, weight: 50 }, { pages: 12, weight: 25 }, { pages: 16, weight: 15 }]);
-  function clampPercent(value) { return Math.max(0, Math.min(20, Number(value) || 0)); }
+  function clampPercent(value) { return Math.max(0, Math.min(100, Number(value) || 0)); }
   function getISTDate(date) {
     const d = new Date(date);
     const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
@@ -27,7 +27,7 @@
     const offers=typeof window!=='undefined' ? window.bookivoSettings?.offers : input.offers;
     if(mode==='coupon' && offers && code){
       const offer=offers.find(o=>o.code===code && code!=='PARTNER_PATTERN') || (/^BOOKIVO\d{3,}$/.test(code) && offers.find(o=>o.code==='PARTNER_PATTERN'));
-      let remaining=Math.min(offer?.cap??Infinity,Math.max(0,subtotal*100-100));
+      let remaining=Math.min(offer?.cap??Infinity,Math.max(0,subtotal*100-(offer?.percent===100 ? 0 : 100)));
       const byId=new Map();
       for(const item of [...items].sort((a,b)=>String(a.id).localeCompare(String(b.id)))){
         const price=Math.round(item.price*100);
@@ -54,7 +54,7 @@
       const balance = Math.max(0, Math.floor(Number(input.pagesBalance) || 0));
       const maxAllowed = items.reduce((sum, item) => {
         const price = Math.max(0, Math.floor(Number(item.price) || 0));
-        return sum + (price > 99 ? Math.floor(price * 0.19) : 0);
+        return sum + (price > 99 ? Math.floor(price * 0.20) : 0);
       }, 0);
       requestedPages = Math.min(requestedPages, balance, maxAllowed);
       label = requestedPages ? 'Bookivo Pages' : '';
@@ -67,10 +67,9 @@
       if (couponRate && String(input.couponCode).trim().toUpperCase()==='BOOKIVO') discount = price > 100 ? Math.round(price * 2) / 100 : 0;
       else if (mode === 'coupon' && couponRate) discount = Math.floor(price * clampPercent(couponRate) / 100);
       if (mode === 'pages' && price > 99) {
-        discount = Math.min(pagesLeft, Math.floor(price * 0.19));
+        discount = Math.min(pagesLeft, Math.floor(price * 0.20));
         pagesLeft -= discount; pagesUsed += discount;
       }
-      discount = Math.min(discount, Math.floor(price * clampPercent(20) / 100));
       return { id: item.id, title: item.title, price, discount, total: price - discount };
     });
     const discountTotal = lines.reduce((sum, line) => sum + line.discount, 0);

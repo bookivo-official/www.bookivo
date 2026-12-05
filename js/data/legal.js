@@ -19,11 +19,11 @@
         },
         {
           heading: '3. Discounts & Bookivo Bits',
-          body: 'BOOKIVO may offer promotional discounts, special offers and Bookivo Bits as part of its customer rewards programme. Only one discount type may be applied to an order, and no individual order line may receive a discount exceeding 20%. Bookivo Bits have no monetary or cash value, cannot be transferred, exchanged or withdrawn, and may be subject to programme changes, limitations and expiry conditions communicated under the applicable programme terms.'
+          body: 'BOOKIVO may offer promotional discounts, special offers and Bookivo Bits as part of its customer rewards programme. Only one discount type may be applied to an order, and Bookivo Bits can cover up to 20% of each eligible ebook. Coupon discounts depend on the code and can reach 100% on eligible titles. Bookivo Bits have no monetary or cash value, cannot be transferred, exchanged or withdrawn, and may be subject to programme changes, limitations and expiry conditions communicated under the applicable programme terms.'
         },
         {
           heading: '4. Payments & Digital Delivery',
-          body: 'Payments for eligible purchases are intended to be processed securely through Cashfree or other payment providers officially supported by BOOKIVO. Once payment is successfully confirmed, the purchased digital ebook is intended to become available through the customer’s account or designated delivery method. Customers should ensure that their account details and internet connection are correct when accessing purchased content. The current frontend preview may simulate checkout and does not collect or process actual payment details.'
+          body: 'Payments for eligible purchases are intended to be processed securely through Cashfree or other payment providers officially supported by BOOKIVO. Once payment is successfully confirmed, the purchased digital ebook is intended to become available through the customer’s account or designated delivery method. Customers should ensure that their account details and internet connection are correct when accessing purchased content. A fully discounted order can be confirmed without a payment.'
         },
         {
           heading: '5. Limitation of Liability',

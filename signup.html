@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,follow">
   <title>Create a BOOKIVO account</title>
-  <meta http-equiv="refresh" content="0;url=sign%20in/index.html">
-  <script>window.location.replace(new URL('sign in/index.html', window.location.href).href);</script>
+  <meta http-equiv="refresh" content="0;url=sign%20in/index.html?mode=signup">
+  <script>const destination=new URL('sign in/index.html', location.href);
+  destination.search=location.search;
+  destination.searchParams.set('mode','signup');
+  location.replace(destination);</script>
 </head>
 <body>
-  <p>Opening BOOKIVO sign up… <a href="sign%20in/index.html">Continue</a></p>
+  <p>Opening BOOKIVO sign up… <a href="sign%20in/index.html?mode=signup">Continue</a></p>
 </body>
 </html>

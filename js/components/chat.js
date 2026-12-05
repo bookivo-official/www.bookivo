@@ -12,6 +12,12 @@
     const actions = document.querySelector('.floating-actions');
     const mount = actions || document.body;
     mount.insertAdjacentHTML('beforeend', '<button class="chat-fab" type="button" aria-controls="chatModal" aria-expanded="false" data-chat-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-3.3-.7L4 20l1.3-3.6A7.3 7.3 0 0 1 4 12C4 7.8 7.6 4.5 12 4.5s8 3.1 8 7Z"></path></svg><span>Chat PRIME</span></button>');
+    if(actions){
+      actions.insertAdjacentHTML('beforeend','<details class="mobile-help"><summary>Help</summary><div><button type="button" data-chat-open>Chat PRIME</button><button type="button" data-contact-open>Contact us</button></div></details>');
+      actions.querySelector('.mobile-help').addEventListener('click',event=>{
+        if(event.target.closest('button'))event.currentTarget.open=false;
+      });
+    }
     const launcher = mount.querySelector('.chat-fab');
     if (!actions) launcher.classList.add('prime-standalone');
 
@@ -61,7 +67,7 @@
       const viewport = w.visualViewport;
       const visibleBottom = viewport ? viewport.offsetTop + viewport.height : innerHeight;
       const anchorBottom = parseFloat(getComputedStyle(actions || launcher).bottom) || 10;
-      const bottom = Math.max(innerHeight-visibleBottom+8, anchorBottom+launcher.offsetHeight+8);
+      const bottom = Math.max(innerHeight-visibleBottom+8, anchorBottom+(launcher.offsetHeight || 44)+8);
       panel.style.setProperty('--prime-right', (innerWidth <= 760 ? 10 : 16)+'px');
       panel.style.setProperty('--prime-bottom', bottom+'px');
       panel.style.setProperty('--prime-space', Math.max(160,innerHeight-bottom-(viewport?.offsetTop || 0)-12)+'px');
@@ -87,7 +93,7 @@
     close.onclick = () => {
       storage.sessionWrite('prime_open',false);
       show(false);
-      launcher.focus({preventScroll:true});
+      (launcher.offsetWidth ? launcher : actions?.querySelector('summary'))?.focus({preventScroll:true});
     };
     suggest.onclick = () => { chips.hidden = !chips.hidden; suggest.setAttribute('aria-expanded',String(!chips.hidden)); };
     chips.onclick = event => {

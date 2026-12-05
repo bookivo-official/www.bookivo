@@ -42,7 +42,6 @@ const modules = [
   "js/components/gallery.js",
   "js/components/drawer.js",
   "js/components/contact.js",
-  "js/components/chat.js",
   "js/components/confetti.js",
   "js/components/scratch-card.js",
   "js/components/search.js",

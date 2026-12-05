@@ -9,7 +9,8 @@ const session={user,access_token:jwt,refresh_token:'browser-test-only',expires_a
 const book={id:'book-2',title:'Turn Your Photos Into Cinematic Masterpieces',subtitle:'25 portrait prompts',pages:30,cover:'BOOK-2/images/portrait-prompts-3d-cover.png',storage_prefix:'cinematic-prompts'};
 const row={user_id:uid,book_id:book.id,book,reading_status:'currently_reading',last_page:17,revision:1,purchased_at:'2026-11-20T00:00:00Z'};
 const server=http.createServer((req,res)=>{
-  const file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  const file=path.resolve(root,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}
   const type={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png'}[path.extname(file)];
   res.setHeader('Content-Type',type||'application/octet-stream');fs.createReadStream(file).pipe(res);
@@ -79,9 +80,10 @@ const server=http.createServer((req,res)=>{
       for (const cls of ['.chat-fab','.contact-fab']) {
         assert.equal(await page.locator(cls).evaluate(el=>getComputedStyle(el).borderTopWidth),'3px');
       }
+      if(width<=760) await page.locator('.mobile-help summary').click();
       await page.getByRole('button',{name:'Chat PRIME',exact:true}).click();
       await prime.waitFor();
-      const dock = await page.locator('.chat-fab').boundingBox(), panel = await prime.boundingBox();
+      const dock = await page.locator(width<=760?'.mobile-help summary':'.chat-fab').boundingBox(), panel = await prime.boundingBox();
       assert.ok(panel.y>=0 && panel.y+panel.height<=dock.y+1 && Math.abs(panel.x+panel.width-dock.x-dock.width)<3);
       assert.equal(await page.locator('body.modal-open,.modal-backdrop.is-open').count(),0);
       await page.evaluate(()=>window.scrollTo(0,500));
@@ -120,7 +122,7 @@ const server=http.createServer((req,res)=>{
     }
     await page.goto(origin+'/my-books.html');await page.locator('.shelf-empty').waitFor();
     assert.equal(await page.locator('.shelf-section').count(),3);assert.equal(await page.locator('.wood-deck > *').count(),18);
-    assert.match(await page.locator('.shelf-discovery').getAttribute('href'),/BOOK-2\/index.html/);
+    assert.match(await page.locator('.shelf-discovery').getAttribute('href'),/25-ai-prompts-for-cinematic-portraits\//);
     for(const width of [360,390,768,1024,1440]){
       await page.setViewportSize({width,height:900});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Shelf overflow at '+width);
@@ -197,6 +199,14 @@ const server=http.createServer((req,res)=>{
     await guest.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.request().url().endsWith('/bv_public_settings')?r.fulfill({json:{disabled:false,offers:[]},headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}}):r.abort());
     const gp=await guest.newPage();await gp.goto(origin+'/read.html?book=book-2');await gp.waitForURL('**/sign%20in/index.html');
     assert.equal(await gp.getByRole('button',{name:'Chat PRIME',exact:true}).count(),0);
+    await gp.goto(origin+'/login.html?next=orders.html');
+    await gp.locator('#card.open').waitFor();
+    assert.ok(await gp.locator('#loginForm [name=otp]').isHidden());
+    assert.equal(await gp.evaluate(()=>new URL(REDIRECT_AFTER_LOGIN).pathname),'/orders.html');
+    await gp.goto(origin+'/signup.html');
+    await gp.getByRole('button',{name:'Send OTP to this email'}).first().waitFor();
+    await gp.waitForFunction(()=>typeof setupOtp==='function');
+    assert.equal(await gp.locator('#card.open').count(),0);
     await gp.goto(origin+'/books.html');
     await gp.getByRole('button',{name:'Chat PRIME',exact:true}).click();
     await gp.locator('#chatModal').waitFor();
