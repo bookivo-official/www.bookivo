@@ -109,7 +109,7 @@
       storage.sessionWrite(draftKey,'');
       const owner = account;
       let reply;
-      try { reply = (await B.Api.chat.send(text,history)).reply; }
+      try { reply = (await B.Api.chat.send(text,history,auth)).reply; }
       catch (err) { reply = err.message; }
       if (owner !== account) return;
       history.push({role:'user',text},{role:'bot',text:reply});

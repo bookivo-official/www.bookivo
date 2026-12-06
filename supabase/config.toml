@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.bookivo-admin]
 verify_jwt = false
+
+[functions.bookivo-prime]
+verify_jwt = false

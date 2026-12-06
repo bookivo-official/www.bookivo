@@ -46,7 +46,8 @@ const server=http.createServer((req,res)=>{
       if(endpoint==='user')return reply(user);
       if(endpoint==='bv_profiles')return reply({bits:0,welcome_state:'dismissed'});
       if(endpoint==='bv_library')return libraryError?reply({message:'Offline'},503):reply(entries);
-      if(endpoint==='bookivo-store'){const body=route.request().postDataJSON();writes.push(body);if(body.action==='prime')return reply({reply:'Once payment is confirmed, open My Shelf.'});return body.action==='checkout'?reply({id:body.id,session:'offline-session',mode:'production'}):reply({revision:body.revision+1});}
+      if(endpoint==='bookivo-prime')return reply({reply:'Once payment is confirmed, open My Shelf.'});
+      if(endpoint==='bookivo-store'){const body=route.request().postDataJSON();writes.push(body);return body.action==='checkout'?reply({id:body.id,session:'offline-session',mode:'production'}):reply({revision:body.revision+1});}
       return reply([]);
     });
     page.on('pageerror',e=>errors.push(e.message));

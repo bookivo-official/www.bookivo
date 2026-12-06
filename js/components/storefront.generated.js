@@ -653,10 +653,30 @@
     const id = B.Storage.sessionRead('prime_account', null);
     return id ? {id} : null;
   }
-  B.Api.chat = { async send(text,history=[]) { const user=chatUser(); const state=usage(user); if(state.count>=20) throw new Error('You have reached the hourly limit. Please try again later or contact support.'); const config=w.BOOKIVO_SUPABASE_CONFIG;
-    const response=await fetch(config.url+'/functions/v1/bookivo-store',{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({action:'prime',text,history:history.slice(-6).map(m=>({role:m.role==='bot'?'assistant':'user',content:m.text}))})});
-    const data=await response.json();if(!response.ok)throw Error(data.error||'PRIME could not respond. Please use Contact Us.');
-    state.count++; w.Bookivo.Storage.write(bucketKey(user),state); return { reply:data.reply, left:20-state.count }; }, async remaining() { const user=chatUser(); return 20-usage(user).count; } };
+  B.Api.chat = {
+    async send(text, history=[], auth=B.supabase?.auth) {
+      const user=chatUser();
+      const state=usage(user);
+      if(state.count>=20) throw new Error('You have reached the hourly limit. Please try again later or contact support.');
+      const config=w.BOOKIVO_SUPABASE_CONFIG;
+      const headers={apikey:config.publishableKey,'Content-Type':'application/json'};
+      if(auth){
+        const {data,error}=await auth.getSession();
+        if(error) throw new Error('Please sign in again to continue.');
+        if(data.session) headers.Authorization='Bearer '+data.session.access_token;
+      }
+      const messages=history.slice(-6).map(m=>({role:m.role==='bot'?'assistant':'user',content:m.text.slice(0,800)}));
+      const response=await fetch(config.url+'/functions/v1/bookivo-prime',{
+        method:'POST',headers,body:JSON.stringify({text,history:messages})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok || typeof data.reply!=='string') throw new Error(data.error||'PRIME could not respond. Please use Contact Us.');
+      state.count++;
+      B.Storage.write(bucketKey(user),state);
+      return {reply:data.reply,left:20-state.count};
+    },
+    async remaining(){return 20-usage(chatUser()).count;}
+  };
 })(window);
 ;
 // js/api/config.js

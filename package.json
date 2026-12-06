@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test": "node tests/pricing.test.js && node tests/library.test.cjs && node tests/payment.test.cjs",
+    "test": "node tests/pricing.test.js && node tests/library.test.cjs && node tests/payment.test.cjs && node tests/prime.test.cjs",
     "test:browser": "node tests/browser.test.cjs"
   },
   "engines": {
