@@ -14,6 +14,10 @@
     return { year: part('year'), month: part('month'), day: part('day') };
   }
   function is19thIST(date) { return getISTDate(date).day === 19; }
+  const seriesIds=['book-4','book-5','book-6'];
+  function fullSeries(items){
+    return items.length===3 && seriesIds.every((id,i)=>items.some(b=>b.id===id && b.price===[59,99,99][i]));
+  }
   function calculateOrder(input) {
     const items = Array.isArray(input.items) ? input.items : [];
     const mode = input.mode || 'none';
@@ -24,6 +28,16 @@
     let label = '';
     let requestedPages = 0;
     const code = String(input.couponCode || '').trim().toUpperCase();
+    if(mode==='coupon' && code==='MASTER_SERIES'){
+      const valid=fullSeries(items);
+      if(!valid) warnings.push('Select all three Master ebooks together for this offer.');
+      const lines=items.map(item=>{
+        const discount=valid && item.id!=='book-4'?54:0;
+        return {...item,discount,total:item.price-discount};
+      });
+      const discountTotal=valid?108:0;
+      return whole({lines,subtotal,total:subtotal-discountTotal,discountTotal,appliedLabel:valid?code:'',pagesUsed:0,warnings});
+    }
     const offers=typeof window!=='undefined' ? window.bookivoSettings?.offers : input.offers;
     if(mode==='coupon' && offers && code){
       const offer=offers.find(o=>o.code===code && code!=='PARTNER_PATTERN') || (/^BOOKIVO\d{3,}$/.test(code) && offers.find(o=>o.code==='PARTNER_PATTERN'));
@@ -78,6 +92,6 @@
   }
   function whole(result){let cents=Math.round(result.total*100)%100;result.rounding=cents/100;for(const line of result.lines.filter(line=>line.id!=='book-4').sort((a,b)=>b.discount-a.discount || String(b.id).localeCompare(String(a.id)))){const take=Math.min(cents,Math.round(line.total*100));line.discount+=take/100;line.total-=take/100;cents-=take;}result.total=Math.floor(Math.round(result.total*100)/100);result.discountTotal=result.subtotal-result.total;return result;}
   function pagesEarned(items) { return (items || []).reduce((sum, item) => sum + (Number(item.price) > 249 ? 50 : 0), 0); }
-  return { COUPONS, SCRATCH_ODDS, getISTDate, is19thIST, clampPercent, calculateOrder, pagesEarned };
+  return { seriesIds, fullSeries, COUPONS, SCRATCH_ODDS, getISTDate, is19thIST, clampPercent, calculateOrder, pagesEarned };
 });
 

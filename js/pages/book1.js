@@ -63,6 +63,9 @@
     w.BookivoBookCanReview = canReview;
     w.BookivoProduct=book;
     await loadBookPageScript(book.pdf?'BOOK-2':bookFolder);
+    if(B.Pricing.seriesIds.includes(book.id)){
+      page.querySelector('.purchase-row').insertAdjacentHTML('afterend','<a class="master-audio" href="master-series.html">30-minute Hindi audio summary · ₹19 when released<br><strong>Coming soon · Included free with the full Master Series →</strong></a>');
+    }
     B.ProductOffer.bind(book,page.querySelector('.purchase-row'),page.querySelector('[data-book-price]'));
   }
   B.PageHandlers.book1 = init;

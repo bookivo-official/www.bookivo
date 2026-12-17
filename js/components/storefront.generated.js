@@ -125,6 +125,10 @@
     return { year: part('year'), month: part('month'), day: part('day') };
   }
   function is19thIST(date) { return getISTDate(date).day === 19; }
+  const seriesIds=['book-4','book-5','book-6'];
+  function fullSeries(items){
+    return items.length===3 && seriesIds.every((id,i)=>items.some(b=>b.id===id && b.price===[59,99,99][i]));
+  }
   function calculateOrder(input) {
     const items = Array.isArray(input.items) ? input.items : [];
     const mode = input.mode || 'none';
@@ -135,6 +139,16 @@
     let label = '';
     let requestedPages = 0;
     const code = String(input.couponCode || '').trim().toUpperCase();
+    if(mode==='coupon' && code==='MASTER_SERIES'){
+      const valid=fullSeries(items);
+      if(!valid) warnings.push('Select all three Master ebooks together for this offer.');
+      const lines=items.map(item=>{
+        const discount=valid && item.id!=='book-4'?54:0;
+        return {...item,discount,total:item.price-discount};
+      });
+      const discountTotal=valid?108:0;
+      return whole({lines,subtotal,total:subtotal-discountTotal,discountTotal,appliedLabel:valid?code:'',pagesUsed:0,warnings});
+    }
     const offers=typeof window!=='undefined' ? window.bookivoSettings?.offers : input.offers;
     if(mode==='coupon' && offers && code){
       const offer=offers.find(o=>o.code===code && code!=='PARTNER_PATTERN') || (/^BOOKIVO\d{3,}$/.test(code) && offers.find(o=>o.code==='PARTNER_PATTERN'));
@@ -189,7 +203,7 @@
   }
   function whole(result){let cents=Math.round(result.total*100)%100;result.rounding=cents/100;for(const line of result.lines.filter(line=>line.id!=='book-4').sort((a,b)=>b.discount-a.discount || String(b.id).localeCompare(String(a.id)))){const take=Math.min(cents,Math.round(line.total*100));line.discount+=take/100;line.total-=take/100;cents-=take;}result.total=Math.floor(Math.round(result.total*100)/100);result.discountTotal=result.subtotal-result.total;return result;}
   function pagesEarned(items) { return (items || []).reduce((sum, item) => sum + (Number(item.price) > 249 ? 50 : 0), 0); }
-  return { COUPONS, SCRATCH_ODDS, getISTDate, is19thIST, clampPercent, calculateOrder, pagesEarned };
+  return { seriesIds, fullSeries, COUPONS, SCRATCH_ODDS, getISTDate, is19thIST, clampPercent, calculateOrder, pagesEarned };
 });
 ;
 // js/lib/store.js
@@ -1292,6 +1306,17 @@
     return `<nav class="secondary-nav" aria-label="Main navigation"><div class="secondary-nav__inner"><a href="index.html" data-nav-home>Home</a><button type="button" data-category-open aria-controls="categoryDrawer" aria-expanded="false">All categories</button><a href="new-releases.html">New Releases</a><a href="bestsellers.html">Bestsellers</a><a href="category.html?slug=self-growth">Self Growth</a><a href="category.html?slug=financials">Financials</a><a href="category.html?slug=self-care">Self Care</a><a href="books.html">More</a></div></nav>`;
   }
 
+  function seriesBanner(){
+    if(document.body.dataset.page==='master-series')return '';
+    const covers=['yourself','money','business'].map(name=>`<img loading="lazy" decoding="async" src="master-${name}/cover.jpg" alt="Master ${name}">`).join('');
+    return `<a class="ms-banner" href="master-series.html">
+      <div class="ms-stack">${covers}</div>
+      <div class="ms-copy"><small>BOOKIVO COLLECTION &nbsp; / &nbsp; 03 EBOOKS</small>
+      <h2>Master Series</h2><p>Build better habits, plan your money and test a business idea.</p>
+      <ul>${['Premium PDF editions','Lifetime access','Practical worksheets','30-day action plan','Progress tracker','3 free Hindi audio summaries (coming soon)'].map(x=>'<li>'+x+'</li>').join('')}</ul>
+      <div class="ms-deal"><b>Get all 3 for ₹149 &nbsp; →</b><span><s>₹257</s> &nbsp; Save ₹108 (42%)</span></div></div>
+    </a>`;
+  }
   function footer(content) {
     const social = content.social || {};
     return `<footer class="site-footer"><div class="footer-grid"><div><a class="footer-brand" href="index.html"><img src="images/brand-small.webp" alt="" width="46" height="46"><span>BOOKIVO</span></a><p>Practical ebooks for everyday life, learning and growth.</p><p>By ${D.escapeHTML(w.Bookivo.config.author)}</p></div><div><h3>Help</h3><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div><div><h3>Policies</h3><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund-policy.html">Refund policy</a></div><div><h3>Explore</h3><a href="new-releases.html">New releases</a><a href="bestsellers.html">Bestsellers</a><a href="books.html">All ebooks</a></div></div><a class="footer-author" href="https://www.instagram.com/the_samsonpaul/" target="_blank" rel="noopener noreferrer"><img src="assets/auther.png" alt=""><span><strong>the_samsonpaul</strong><small>BOOKIVO creates thoughtful, beautifully crafted ebooks that turn practical knowledge into skills you can use in everyday life.</small></span></a><section class="social-strip" id="bookivo-channels" aria-label="Social media"><strong>GET EXCLUSIVE OFFERS &amp; COUPONS</strong><div class="social-icons"><a href="${D.escapeHTML(social.youtube || '#')}" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12s0-3.2-.4-4.7a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2C2 8.8 2 12 2 12s0 3.2.4 4.7a2.8 2.8 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2C22 15.2 22 12 22 12Z"></path><path d="m10 8.8 5.2 3.2-5.2 3.2z"></path></svg></a><a href="${D.escapeHTML(social.instagram || '#')}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="18" cy="6" r=".8" class="social-fill"></circle></svg></a><a href="${D.escapeHTML(social.telegram || '#')}" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.5 3.5-3.3 17-6.7-5-3.4 3.2.5-5.2 10-8.7-12.4 7.6-4.8-1.6 20.1-7.3Z"></path></svg></a><a href="${D.escapeHTML(social.x || '#')}" target="_blank" rel="noopener noreferrer" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4.7l11.3 18h-4.7L4 3Zm0 18 6.8-7.5m2.5-3L20 3"></path></svg></a><a href="${D.escapeHTML(social.whatsapp || '#')}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.4-4.9a8.4 8.4 0 1 1 16.1-3.9Z"></path><path d="M8.4 7.8c.3-.5.7-.5 1-.5l.8.1.8 1.8-.7 1c.7 1.4 1.7 2.2 3.1 2.8l.9-.9 1.9.9v.8c-.1.8-.9 1.5-1.8 1.6-1.5.2-3.5-.8-5.1-2.2-1.7-1.6-2.5-3.4-2.3-4.5.1-.4.4-.7.7-.9Z"></path></svg></a></div></section><div class="footer-bottom"><span>© Bookivo · Made in India</span><span>Secure payments powered by Cashfree</span></div></footer>`;
@@ -1348,7 +1373,7 @@
     }
     if (D.$('#shell-header')) D.$('#shell-header').innerHTML = header();
     if (D.$('#shell-nav')) D.$('#shell-nav').innerHTML = nav();
-    if (D.$('#shell-footer')) D.$('#shell-footer').innerHTML = footer(content);
+    if (D.$('#shell-footer')) D.$('#shell-footer').innerHTML = seriesBanner() + footer(content);
     const floatingRoot = D.$('#shell-floating');
     if (floatingRoot) {
       const markup = floating(categories);
@@ -1463,10 +1488,14 @@
     if(currentItems.every(book=>book.id==='book-4')) form.elements.coupon.value='';
     form.elements.name.value=saved.name||user?.name||'';
     $('[data-checkout-error]').textContent=''; $('.checkout-submit').textContent='BUY NOW';
-    const automatic=(window.bookivoSettings?.offers||[]).find(o=>o.auto && o.code!=='PARTNER_PATTERN' && currentItems.some(i=>i.id!=='book-4' && i.price*100>o.minimum && (!o.book_ids || o.book_ids.includes(i.id))));auto19=!!automatic;if(auto19){appliedCoupon=automatic.code;form.elements.coupon.value=automatic.code;modal.querySelector('[data-remove-auto]').hidden=false;$('.discount-message').textContent='Offer applied';}else modal.querySelector('[data-remove-auto]').hidden=true;
+    const full=B.Pricing.fullSeries(currentItems);
+    const series=options?.series || full;
+    if(series || saved.coupon==='MASTER_SERIES')form.elements.coupon.value='';
+    $('.discount-message').textContent='';
+    const automatic=series ? (full && options?.discount!==false ? {code:'MASTER_SERIES'} : null) : (window.bookivoSettings?.offers||[]).find(o=>o.auto && o.code!=='PARTNER_PATTERN' && currentItems.some(i=>i.id!=='book-4' && i.price*100>o.minimum && (!o.book_ids || o.book_ids.includes(i.id))));auto19=!!automatic;if(auto19){appliedCoupon=automatic.code;form.elements.coupon.value=automatic.code;modal.querySelector('[data-remove-auto]').hidden=false;$('.discount-message').textContent='Offer applied';}else modal.querySelector('[data-remove-auto]').hidden=true;
     setMode(auto19?'coupon':B.AuthStore.get()?'pages':'coupon');if(saved.pages&&!auto19)form.elements.pages.value=saved.pages;
-    const selected=sessionStorage.getItem('bv_selected_coupon');if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
-    updateButton();B.Track.event('InitiateCheckout',{content_ids:currentItems.map(book=>book.id),value:currentItems.reduce((sum,book)=>sum+book.price,0),currency:'INR'});B.Modal.open(modal);
+    const selected=!series && sessionStorage.getItem('bv_selected_coupon');if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
+    updateButton();B.Track.event('InitiateCheckout',{content_ids:currentItems.map(book=>book.id),value:B._lastPricing.total,currency:'INR'});B.Modal.open(modal);
   }
   async function submit(event){
     event.preventDefault();const name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),phone=form.elements.phone.value.replace(/\D/g,'');
