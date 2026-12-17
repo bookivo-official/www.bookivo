@@ -563,6 +563,9 @@ function initializePurchase(){
   const addButton = document.getElementById('addToCartBtn');
   const buyButton = document.getElementById('buyNowBtn');
   const inCart = window.Bookivo.CartStore.has(BOOK_ID);
+  buyButton.disabled = false;
+  document.getElementById('mpbBuyBtn').disabled = false;
+  addButton.disabled = inCart;
   if (inCart) {
     addButton.textContent = 'In Cart ✓';
     addButton.disabled = true;
