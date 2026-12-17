@@ -31,15 +31,40 @@
   B.Api.orders={result,action,signIn,library,
     async owns(id){return B.AuthStore.get() ? (await library(id)).length>0 : false;},
     async ownedBooks(){return (await library()).map(row=>row.book);},
-    async list(){return (await result(B.supabase.from('bv_orders').select(selection).order('created_at',{ascending:false}))).map(present);},
+    async list(){
+      const rows=await result(B.supabase.from('bv_orders').select(selection).neq('status','expired').order('created_at',{ascending:false}));
+      return rows.filter(row=>!['pending','failed'].includes(row.status)||Date.parse(row.created_at)+900000>Date.now()).map(present);
+    },
     async createOrder(details){
-      const fingerprint=JSON.stringify([B.AuthStore.get()?.id || details.email,details]);
-      const saved=JSON.parse(sessionStorage.getItem('bv_checkout')||'null');
-      const id=saved?.fingerprint===fingerprint ? saved.id : crypto.randomUUID();
-      sessionStorage.setItem('bv_checkout',JSON.stringify({id,fingerprint}));
-      if(!B.AuthStore.get()){let token=sessionStorage.getItem('bv_guest_token_'+id);if(!token){token=crypto.randomUUID();sessionStorage.setItem('bv_guest_token_'+id,token);}await action('guest-start',{id,email:details.email,token});sessionStorage.setItem('bv_guest_token',token);}
-      try { return await action('checkout',{...details,id,guestToken:B.AuthStore.get()?undefined:sessionStorage.getItem('bv_guest_token')}); }
-      catch(error){if(error.message==='This payment session has ended.')sessionStorage.removeItem('bv_checkout');throw error;}
+      const user=B.AuthStore.get();
+      const owner=user?.id || details.email.trim().toLowerCase();
+      const fingerprint=JSON.stringify([owner,details.books,details.bits,details.coupon,details.expectedAmount]);
+      const slots=JSON.parse(sessionStorage.getItem('bv_open_checkouts')||'[]').filter(slot=>slot.expiresAt>Date.now());
+      const saved=slots.find(slot=>slot.fingerprint===fingerprint);
+      const id=saved?.id || crypto.randomUUID();
+      const remember=slot=>{
+        const rest=slots.filter(item=>item.fingerprint!==fingerprint);
+        if(slot)rest.push(slot);
+        sessionStorage.setItem('bv_open_checkouts',JSON.stringify(rest));
+      };
+      remember(saved || {id,fingerprint,expiresAt:Date.now()+900000});
+      try {
+        let guestToken;
+        if(!user){
+          guestToken=sessionStorage.getItem('bv_guest_token_'+id)||crypto.randomUUID();
+          sessionStorage.setItem('bv_guest_token_'+id,guestToken);
+          await action('guest-start',{id,email:details.email,token:guestToken});
+        }
+        const order=await action('checkout',{...details,id,guestToken});
+        remember(order.paid?null:{id:order.id,fingerprint,expiresAt:order.expiresAt||Date.now()+900000});
+        return order;
+      } catch(error){
+        if(['This payment session has ended.','Start a new checkout.'].includes(error.message)){
+          remember(null);
+          if(saved)return this.createOrder(details);
+        }
+        throw error;
+      }
     },
     async getStatus(id){
       if(!B.AuthStore.get()){

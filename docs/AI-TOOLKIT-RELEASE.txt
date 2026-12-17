@@ -1,9 +1,7 @@
 BOOKIVO AI Toolkit release
 
 Book 3: The AI Toolkit: Turn Everyday Tasks into Done. INR199, 38-page downloadable PDF.
-PDF repository: https://github.com/bookivo-official/book3 (public, as requested).
-PDF: https://raw.githubusercontent.com/bookivo-official/book3/main/BOOKIVO-AI-Toolkit.pdf
-The paid PDF is not stored in Supabase Storage. Supabase contains its product/order metadata.
+My Shelf and the download button use the private Supabase Storage object ai-toolkit/book.pdf. The reader requires an active purchase and a current session.
 
 PRIME: Set OPENROUTER_API_KEY in Supabase > Edge Functions > Secrets.
 OPENROUTER_MODEL is optional; default openrouter/free (https://openrouter.ai/openrouter/free).

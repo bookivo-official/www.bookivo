@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#fdf4dc">
+  <title>BOOKIVO reader</title>
+  <link rel="stylesheet" href="book.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="zoomWrapper"><div id="book"></div></div>
+  </div>
+
+  <div id="controls">
+    <div class="btn-row">
+      <button id="prevBtn" type="button">◀ Previous</button>
+      <button id="nextBtn" type="button">Next ▶</button>
+    </div>
+    <a id="downloadBtn" download>
+      <span class="dl-icon">⬇</span> Download PDF
+    </a>
+  </div>
+
+  <div id="loader">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <div id="loaderText">Opening book…</div>
+      <div class="bar"><i id="loaderBar"></i></div>
+    </div>
+  </div>
+
+  <div id="openPanel">
+    <div class="open-card">
+      <div class="open-title">Open your eBook</div>
+      <p id="openMsg"></p>
+      <button id="pickBtn" type="button">Try again</button>
+    </div>
+  </div>
+
+  <div id="imgViewer">
+    <button id="viewerClose" type="button">✕</button>
+    <button id="viewerPrev" type="button">‹</button>
+    <img id="viewerImg" src="" alt="">
+    <button id="viewerNext" type="button">›</button>
+  </div>
+
+  <!-- PDF.js 3.11.174; worker version is matched in new.js. -->
+  <script src="pdf.min.js"></script>
+  <script src="new.js"></script>
+</body>
+</html>

@@ -35,12 +35,67 @@
     faq: [{q:'What is included in this ebook?',a:'This 30-page digital ebook includes 25 ready-to-use AI portrait prompts for girls. The prompts cover golden-hour portraits, luxury fashion, dramatic midnight aesthetics and other cinematic looks.'},{q:'How do I use the prompts?',a:'Copy a prompt and adapt its details to your preferred image-generation tool. Follow the visual guide included in the ebook, then adjust the scene, lighting and styling to suit your idea.'},{q:'What format is the ebook?',a:'Read the 30 pages inside BOOKIVO on a phone, tablet or computer. Open My Shelf after payment to resume reading and copy the prompts.'}],
     sampleUrl: '', fileUrl: '', isReal: true
   };
-  const toolkitBook = {"id": "book-3", "slug": "ai-toolkit", "title": "The AI Toolkit: Turn Everyday Tasks into Done", "subtitle": "10 powerful free AI tools. One practical beginner\u2019s guide.", "author": "the_samsonpaul", "category": "Self Growth", "tags": ["AI", "productivity", "beginner", "tools", "workflows"], "price": 199, "mrp": 199, "pages": 38, "format": "Downloadable PDF", "language": "English", "badges": ["new"], "releasedAt": "2026-11-22", "folder": "BOOK-3", "cover": "images/toolkit-cover.webp", "gallery": ["BOOK-3/images/hero.png", "BOOK-3/images/inside.png", "BOOK-3/images/journey.png", "BOOK-3/images/learn.png", "BOOK-3/images/beginners.png"], "preview": [], "description": "Go from \u201cwhere do I start?\u201d to your first useful AI project. This 38-page guide brings together ten tool walkthroughs, twelve reusable prompts, five practical workflows and a seven-day action plan.", "learn": ["Understand what each of ten AI tools can do and how to get started.", "Follow practical steps for summaries, visuals, content and small apps.", "Adapt twelve reusable prompts and combine tools into five workflows.", "Build a habit with a seven-day plan and learn about privacy, licences and free-plan limits."], "chapters": [{"title": "Start with confidence", "subtitle": "Before you start, five ground rules and a quick way to choose your first tool."}, {"title": "Ten guided tool walkthroughs", "subtitle": "Practical introductions and setup steps for learning, content creation and productivity."}, {"title": "Put the tools to work", "subtitle": "Five workflows, an at-a-glance comparison and twelve reusable prompts."}, {"title": "Build your own routine", "subtitle": "A seven-day action plan and realistic guidance about changing free plans."}], "faq": [{"q": "What will I receive?", "a": "A 38-page PDF ebook. Download it after successful payment or later from My Shelf."}, {"q": "Can I read this ebook inside BOOKIVO?", "a": "This title is download-only. Open the downloaded PDF in your preferred PDF reader."}, {"q": "Are the AI tools free forever?", "a": "No guarantee. The guide explains free plans and their limits; providers can change pricing, availability and usage terms."}], "sampleUrl": "", "fileUrl": "https://raw.githubusercontent.com/bookivo-official/book3/main/BOOKIVO-AI-Toolkit.pdf", "downloadOnly": true, "isReal": true};
+  const toolkitBook = {"id": "book-3", "slug": "ai-toolkit", "title": "The AI Toolkit: Turn Everyday Tasks into Done", "subtitle": "10 powerful free AI tools. One practical beginner\u2019s guide.", "author": "the_samsonpaul", "category": "Self Growth", "tags": ["AI", "productivity", "beginner", "tools", "workflows"], "price": 199, "mrp": 199, "pages": 38, "format": "Downloadable PDF", "language": "English", "badges": ["new"], "releasedAt": "2026-11-22", "folder": "BOOK-3", "cover": "images/toolkit-cover.webp", "gallery": ["BOOK-3/images/hero.png", "BOOK-3/images/inside.png", "BOOK-3/images/journey.png", "BOOK-3/images/learn.png", "BOOK-3/images/beginners.png"], "preview": [], "description": "Go from \u201cwhere do I start?\u201d to your first useful AI project. This 38-page guide brings together ten tool walkthroughs, twelve reusable prompts, five practical workflows and a seven-day action plan.", "learn": ["Understand what each of ten AI tools can do and how to get started.", "Follow practical steps for summaries, visuals, content and small apps.", "Adapt twelve reusable prompts and combine tools into five workflows.", "Build a habit with a seven-day plan and learn about privacy, licences and free-plan limits."], "chapters": [{"title": "Start with confidence", "subtitle": "Before you start, five ground rules and a quick way to choose your first tool."}, {"title": "Ten guided tool walkthroughs", "subtitle": "Practical introductions and setup steps for learning, content creation and productivity."}, {"title": "Put the tools to work", "subtitle": "Five workflows, an at-a-glance comparison and twelve reusable prompts."}, {"title": "Build your own routine", "subtitle": "A seven-day action plan and realistic guidance about changing free plans."}], "faq": [{"q": "What will I receive?", "a": "A 38-page PDF ebook. Download it after successful payment or later from My Shelf."}, {"q": "Can I read this ebook inside BOOKIVO?", "a": "Yes. Open My Shelf to read online or save the PDF for offline use."}, {"q": "Are the AI tools free forever?", "a": "No guarantee. The guide explains free plans and their limits; providers can change pricing, availability and usage terms."}], "sampleUrl": "", "pdf": true, "isReal": true};
+  const moneyBook = {
+    "id": "book-4",
+    "slug": "master-money",
+    "url": "master-money/",
+    "title": "Master Money: The Complete Beginner’s Guide to Wealth",
+    "subtitle": "11 lessons on money, investing and mindset",
+    "author": "the_samsonpaul",
+    "category": "Financials",
+    "tags": [
+      "saving",
+      "investing",
+      "finance",
+      "money"
+    ],
+    "price": 59,
+    "mrp": 99,
+    "pages": 39,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-17",
+    "cover": "master-money/cover.jpg",
+    "gallery": [
+      "master-money/hero.png",
+      "master-money/contents.png",
+      "master-money/learn.png",
+      "master-money/chapter.png"
+    ],
+    "description": "See how inflation affects your savings, compare investing with speculation and turn a money goal into a 30-day plan.",
+    "learn": [
+      "Understand inflation",
+      "Set a money goal",
+      "Track habits for 30 days"
+    ],
+    "chapters": [],
+    "faq": [
+      {
+        "q": "What is included?",
+        "a": "39 pages with 11 lessons, a cheat sheet, a money habits tracker, a personal wealth worksheet and a financial glossary."
+      },
+      {
+        "q": "Can I use a coupon?",
+        "a": "The ₹59 launch price already includes ₹40 off the regular ₹99 price. Coupons do not apply to this book."
+      },
+      {
+        "q": "How do I read it?",
+        "a": "After payment, sign in with your checkout email and open My Shelf. Read online or download the PDF for offline use."
+      }
+    ],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  };
   cookbook.url='the-cookbook-99-recipes/';
   portraitBook.url='25-ai-prompts-for-cinematic-portraits/';
   toolkitBook.url='the-ai-toolkit/';
   cookbook.folder = 'BOOK-1';
 
   w.Bookivo.Data = w.Bookivo.Data || {};
-  w.Bookivo.Data.books = [cookbook, portraitBook, toolkitBook];
+  w.Bookivo.Data.books = [cookbook, portraitBook, toolkitBook, moneyBook];
 })(window);

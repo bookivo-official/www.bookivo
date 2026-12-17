@@ -68,7 +68,7 @@ async function reconcile(id: string, event?: {id:string;kind:string;attempt:stri
   const order=await readOrder(id);
   const actual=await cashfree("/orders/"+id,undefined,undefined,true);
   if(!actual){
-    if(Date.now()-Date.parse(order.created_at)<3600000)return {status:order.status};
+    if(Date.now()-Date.parse(order.created_at)<900000)return {status:order.status};
     await database("rpc/bv_settle",{p_id:id,p_status:"expired",p_currency:"INR",p_amount:order.amount,p_event:id+":no-session",p_kind:"Provider session never created"});
     return {status:(await readOrder(id)).status};
   }
@@ -166,13 +166,15 @@ Deno.serve(async request=>{
     if(body.action==="guest-start"){
       const email=String(body.email||"").trim().toLowerCase();
       requireValue(uuid.test(body.id||'')&&uuid.test(body.token||'')&&email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),400,"Enter a valid checkout email.");
-      await limit("guest-start:"+ip,12,600);
       const [prior]=await database("bv_guest_checkout?order_id=eq."+body.id);
       const proof=await digest(body.token);
       if(prior){requireValue(prior.proof===proof&&prior.email===email&&Date.parse(prior.expires)>Date.now(),409,"Start a new checkout.");return response({ready:true});}
       const existing=await database("bv_orders?id=eq."+body.id+"&select=id");requireValue(!existing.length,409,"Start a new checkout.");
       let id=await database("rpc/bv_guest_owner",{address:email});
-      if(!id){await fetch(db+"/auth/v1/admin/users",{method:"POST",headers:{apikey:admin,Authorization:"Bearer "+admin,"Content-Type":"application/json"},body:JSON.stringify({email,email_confirm:false})});id=await database("rpc/bv_guest_owner",{address:email});}
+      if(!id){
+        // Protect creation of new Auth identities separately from order attempts.
+        await limit("guest-registration:"+ip,12,600);
+        await fetch(db+"/auth/v1/admin/users",{method:"POST",headers:{apikey:admin,Authorization:"Bearer "+admin,"Content-Type":"application/json"},body:JSON.stringify({email,email_confirm:false})});id=await database("rpc/bv_guest_owner",{address:email});}
       requireValue(id,503,"Could not prepare checkout. Please retry.");
       await database("bv_guest_checkout",{order_id:body.id,user_id:id,email,proof,expires:new Date(Date.now()+7*86400000).toISOString()});return response({ready:true});
     }
@@ -191,7 +193,7 @@ Deno.serve(async request=>{
       if(offer.starts&&Date.parse(offer.starts)>Date.now())return invalid("This coupon is not active yet.");
       if(offer.day19&&new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',day:'numeric'}).format(new Date())!=='19')return invalid("This coupon is available only on the 19th of the month.");
       const books=await database("bv_books?active=eq.true&select=id,price_paise");
-      const eligible=books.filter((b:any)=>body.books.includes(b.id)&&(!offer.book_ids||offer.book_ids.includes(b.id)));
+      const eligible=books.filter((b:any)=>b.id!=='book-4'&&body.books.includes(b.id)&&(!offer.book_ids||offer.book_ids.includes(b.id)));
       if(!eligible.length)return invalid("This coupon is not available for the selected book.");
       if(!eligible.some((b:any)=>b.price_paise>offer.minimum))return invalid("This coupon requires an eligible ebook priced above INR "+(offer.minimum/100)+".");
       return response({valid:true,message:"Coupon applied successfully.",offer:{code,percent:offer.percent,minimum:offer.minimum,cap:offer.cap,book_ids:offer.book_ids,auto:offer.auto}});
@@ -252,11 +254,13 @@ Deno.serve(async request=>{
       /^[6-9]\d{9}$/.test(body.phone) && typeof body.name==="string" && body.name.trim().length>0 && body.name.length<=100 &&
       Number.isSafeInteger(body.expectedAmount) && body.expectedAmount>=0 && Number.isInteger(body.bits) && body.bits>=0 && body.bits<=100000 && typeof body.coupon==="string" && body.coupon.length<=32,400,"Check your order details.");
     const ord=await database("rpc/bv_prepare",{p_user:user.id,p_id:body.id,p_books:body.books,p_coupon:body.coupon.toUpperCase(),p_bits:body.bits,p_expected:body.expectedAmount});
-    if(guest)requireValue(ord.id===body.id,409,"Another checkout is already open for this email and book. Sign in to check Order History.");
+    if(guest)requireValue(ord.id===body.id,409,"This payment session has ended.");
     requireValue(ord.amount===body.expectedAmount,409,"The total changed. Refresh checkout.");
     if(uuid.test(body.visitor||''))await fetch(db+'/rest/v1/bv_attribution',{method:'POST',headers:{apikey:admin,Authorization:'Bearer '+admin,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates'},body:JSON.stringify({order_id:ord.id,day:new Date(Date.now()+19800000).toISOString().slice(0,10),visitor:body.visitor,device:body.device==='Mobile'?'Mobile':'Desktop',source:String(body.source||'Direct').slice(0,60)})}).catch(()=>{});
     if(ord.status==="paid")return response({paid:true,id:ord.id});
     requireValue(ord.status==="pending" || ord.status==="failed",409,"This payment session has ended.");
+    const expiresAt=Date.parse(ord.created_at)+900000;
+    requireValue(expiresAt>Date.now(),409,"This payment session has ended.");
     const site=env("BOOKIVO_SITE_URL").replace(/\/+$/,"");
     const existing=await cashfree("/orders/"+ord.id,undefined,undefined,true);
     if(existing && existing.order_status!=="ACTIVE"){
@@ -264,11 +268,11 @@ Deno.serve(async request=>{
       if(settled.status==="paid")return response({paid:true,id:ord.id});
       throw new Problem(409,"This payment session has ended.");
     }
-    const cf=existing || await cashfree("/orders",{order_id:ord.id,order_currency:"INR",order_amount:ord.amount/100,
+    const cf=existing || await cashfree("/orders",{order_id:ord.id,order_expiry_time:new Date(expiresAt).toISOString().replace(/\.\d{3}Z$/,"Z"),order_currency:"INR",order_amount:ord.amount/100,
       customer_details:{customer_id:user.id,customer_name:body.name.trim(),customer_email:user.email,customer_phone:body.phone},
       order_meta:{return_url:site+"/thankyou.html?order_id="+ord.id,notify_url:db+"/functions/v1/bookivo-store/webhook"}},ord.id);
     requireValue(cf.order_id===ord.id && cf.payment_session_id,502,"Payment session unavailable.");
-    return response({id:ord.id,session:cf.payment_session_id,mode:paymentMode()});
+    return response({id:ord.id,session:cf.payment_session_id,mode:paymentMode(),expiresAt});
   } catch(error) {
     if(error instanceof Problem)return response({error:error.message},error.status);
     if(error instanceof SyntaxError)return response({error:"Invalid request."},400);

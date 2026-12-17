@@ -142,7 +142,7 @@
       const byId=new Map();
       for(const item of [...items].sort((a,b)=>String(a.id).localeCompare(String(b.id)))){
         const price=Math.round(item.price*100);
-        const cents=offer && (!offer.book_ids || offer.book_ids.includes(item.id)) && price>offer.minimum ? Math.min(remaining,Math.round(price*offer.percent/100)):0;
+        const cents=item.id!=='book-4' && offer && (!offer.book_ids || offer.book_ids.includes(item.id)) && price>offer.minimum ? Math.min(remaining,Math.round(price*offer.percent/100)):0;
         remaining-=cents;byId.set(item.id,cents/100);
       }
       const lines=items.map(item=>({...item,discount:byId.get(item.id),total:item.price-byId.get(item.id)}));
@@ -175,7 +175,8 @@
     const lines = items.map(item => {
       const price = Math.max(0, Math.floor(Number(item.price) || 0));
       let discount = 0;
-      if (couponRate && String(input.couponCode).trim().toUpperCase()==='BOOKIVO') discount = price > 100 ? Math.round(price * 2) / 100 : 0;
+      if (item.id === 'book-4') discount = 0;
+      else if (couponRate && String(input.couponCode).trim().toUpperCase()==='BOOKIVO') discount = price > 100 ? Math.round(price * 2) / 100 : 0;
       else if (mode === 'coupon' && couponRate) discount = Math.floor(price * clampPercent(couponRate) / 100);
       if (mode === 'pages' && price > 99) {
         discount = Math.min(pagesLeft, Math.floor(price * 0.20));
@@ -186,7 +187,7 @@
     const discountTotal = lines.reduce((sum, line) => sum + line.discount, 0);
     return whole({ lines, subtotal, discountTotal, total: subtotal - discountTotal, appliedLabel: discountTotal ? label : '', pagesUsed, warnings });
   }
-  function whole(result){let cents=Math.round(result.total*100)%100;result.rounding=cents/100;for(const line of [...result.lines].sort((a,b)=>b.discount-a.discount || String(b.id).localeCompare(String(a.id)))){const take=Math.min(cents,Math.round(line.total*100));line.discount+=take/100;line.total-=take/100;cents-=take;}result.total=Math.floor(Math.round(result.total*100)/100);result.discountTotal=result.subtotal-result.total;return result;}
+  function whole(result){let cents=Math.round(result.total*100)%100;result.rounding=cents/100;for(const line of result.lines.filter(line=>line.id!=='book-4').sort((a,b)=>b.discount-a.discount || String(b.id).localeCompare(String(a.id)))){const take=Math.min(cents,Math.round(line.total*100));line.discount+=take/100;line.total-=take/100;cents-=take;}result.total=Math.floor(Math.round(result.total*100)/100);result.discountTotal=result.subtotal-result.total;return result;}
   function pagesEarned(items) { return (items || []).reduce((sum, item) => sum + (Number(item.price) > 249 ? 50 : 0), 0); }
   return { COUPONS, SCRATCH_ODDS, getISTDate, is19thIST, clampPercent, calculateOrder, pagesEarned };
 });
@@ -257,14 +258,69 @@
     faq: [{q:'What is included in this ebook?',a:'This 30-page digital ebook includes 25 ready-to-use AI portrait prompts for girls. The prompts cover golden-hour portraits, luxury fashion, dramatic midnight aesthetics and other cinematic looks.'},{q:'How do I use the prompts?',a:'Copy a prompt and adapt its details to your preferred image-generation tool. Follow the visual guide included in the ebook, then adjust the scene, lighting and styling to suit your idea.'},{q:'What format is the ebook?',a:'Read the 30 pages inside BOOKIVO on a phone, tablet or computer. Open My Shelf after payment to resume reading and copy the prompts.'}],
     sampleUrl: '', fileUrl: '', isReal: true
   };
-  const toolkitBook = {"id": "book-3", "slug": "ai-toolkit", "title": "The AI Toolkit: Turn Everyday Tasks into Done", "subtitle": "10 powerful free AI tools. One practical beginner\u2019s guide.", "author": "the_samsonpaul", "category": "Self Growth", "tags": ["AI", "productivity", "beginner", "tools", "workflows"], "price": 199, "mrp": 199, "pages": 38, "format": "Downloadable PDF", "language": "English", "badges": ["new"], "releasedAt": "2026-11-22", "folder": "BOOK-3", "cover": "images/toolkit-cover.webp", "gallery": ["BOOK-3/images/hero.png", "BOOK-3/images/inside.png", "BOOK-3/images/journey.png", "BOOK-3/images/learn.png", "BOOK-3/images/beginners.png"], "preview": [], "description": "Go from \u201cwhere do I start?\u201d to your first useful AI project. This 38-page guide brings together ten tool walkthroughs, twelve reusable prompts, five practical workflows and a seven-day action plan.", "learn": ["Understand what each of ten AI tools can do and how to get started.", "Follow practical steps for summaries, visuals, content and small apps.", "Adapt twelve reusable prompts and combine tools into five workflows.", "Build a habit with a seven-day plan and learn about privacy, licences and free-plan limits."], "chapters": [{"title": "Start with confidence", "subtitle": "Before you start, five ground rules and a quick way to choose your first tool."}, {"title": "Ten guided tool walkthroughs", "subtitle": "Practical introductions and setup steps for learning, content creation and productivity."}, {"title": "Put the tools to work", "subtitle": "Five workflows, an at-a-glance comparison and twelve reusable prompts."}, {"title": "Build your own routine", "subtitle": "A seven-day action plan and realistic guidance about changing free plans."}], "faq": [{"q": "What will I receive?", "a": "A 38-page PDF ebook. Download it after successful payment or later from My Shelf."}, {"q": "Can I read this ebook inside BOOKIVO?", "a": "This title is download-only. Open the downloaded PDF in your preferred PDF reader."}, {"q": "Are the AI tools free forever?", "a": "No guarantee. The guide explains free plans and their limits; providers can change pricing, availability and usage terms."}], "sampleUrl": "", "fileUrl": "https://raw.githubusercontent.com/bookivo-official/book3/main/BOOKIVO-AI-Toolkit.pdf", "downloadOnly": true, "isReal": true};
+  const toolkitBook = {"id": "book-3", "slug": "ai-toolkit", "title": "The AI Toolkit: Turn Everyday Tasks into Done", "subtitle": "10 powerful free AI tools. One practical beginner\u2019s guide.", "author": "the_samsonpaul", "category": "Self Growth", "tags": ["AI", "productivity", "beginner", "tools", "workflows"], "price": 199, "mrp": 199, "pages": 38, "format": "Downloadable PDF", "language": "English", "badges": ["new"], "releasedAt": "2026-11-22", "folder": "BOOK-3", "cover": "images/toolkit-cover.webp", "gallery": ["BOOK-3/images/hero.png", "BOOK-3/images/inside.png", "BOOK-3/images/journey.png", "BOOK-3/images/learn.png", "BOOK-3/images/beginners.png"], "preview": [], "description": "Go from \u201cwhere do I start?\u201d to your first useful AI project. This 38-page guide brings together ten tool walkthroughs, twelve reusable prompts, five practical workflows and a seven-day action plan.", "learn": ["Understand what each of ten AI tools can do and how to get started.", "Follow practical steps for summaries, visuals, content and small apps.", "Adapt twelve reusable prompts and combine tools into five workflows.", "Build a habit with a seven-day plan and learn about privacy, licences and free-plan limits."], "chapters": [{"title": "Start with confidence", "subtitle": "Before you start, five ground rules and a quick way to choose your first tool."}, {"title": "Ten guided tool walkthroughs", "subtitle": "Practical introductions and setup steps for learning, content creation and productivity."}, {"title": "Put the tools to work", "subtitle": "Five workflows, an at-a-glance comparison and twelve reusable prompts."}, {"title": "Build your own routine", "subtitle": "A seven-day action plan and realistic guidance about changing free plans."}], "faq": [{"q": "What will I receive?", "a": "A 38-page PDF ebook. Download it after successful payment or later from My Shelf."}, {"q": "Can I read this ebook inside BOOKIVO?", "a": "Yes. Open My Shelf to read online or save the PDF for offline use."}, {"q": "Are the AI tools free forever?", "a": "No guarantee. The guide explains free plans and their limits; providers can change pricing, availability and usage terms."}], "sampleUrl": "", "pdf": true, "isReal": true};
+  const moneyBook = {
+    "id": "book-4",
+    "slug": "master-money",
+    "url": "master-money/",
+    "title": "Master Money: The Complete Beginner’s Guide to Wealth",
+    "subtitle": "11 lessons on money, investing and mindset",
+    "author": "the_samsonpaul",
+    "category": "Financials",
+    "tags": [
+      "saving",
+      "investing",
+      "finance",
+      "money"
+    ],
+    "price": 59,
+    "mrp": 99,
+    "pages": 39,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-17",
+    "cover": "master-money/cover.jpg",
+    "gallery": [
+      "master-money/hero.png",
+      "master-money/contents.png",
+      "master-money/learn.png",
+      "master-money/chapter.png"
+    ],
+    "description": "See how inflation affects your savings, compare investing with speculation and turn a money goal into a 30-day plan.",
+    "learn": [
+      "Understand inflation",
+      "Set a money goal",
+      "Track habits for 30 days"
+    ],
+    "chapters": [],
+    "faq": [
+      {
+        "q": "What is included?",
+        "a": "39 pages with 11 lessons, a cheat sheet, a money habits tracker, a personal wealth worksheet and a financial glossary."
+      },
+      {
+        "q": "Can I use a coupon?",
+        "a": "The ₹59 launch price already includes ₹40 off the regular ₹99 price. Coupons do not apply to this book."
+      },
+      {
+        "q": "How do I read it?",
+        "a": "After payment, sign in with your checkout email and open My Shelf. Read online or download the PDF for offline use."
+      }
+    ],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  };
   cookbook.url='the-cookbook-99-recipes/';
   portraitBook.url='25-ai-prompts-for-cinematic-portraits/';
   toolkitBook.url='the-ai-toolkit/';
   cookbook.folder = 'BOOK-1';
 
   w.Bookivo.Data = w.Bookivo.Data || {};
-  w.Bookivo.Data.books = [cookbook, portraitBook, toolkitBook];
+  w.Bookivo.Data.books = [cookbook, portraitBook, toolkitBook, moneyBook];
 })(window);
 ;
 // js/data/coupons.js
@@ -548,15 +604,40 @@
   B.Api.orders={result,action,signIn,library,
     async owns(id){return B.AuthStore.get() ? (await library(id)).length>0 : false;},
     async ownedBooks(){return (await library()).map(row=>row.book);},
-    async list(){return (await result(B.supabase.from('bv_orders').select(selection).order('created_at',{ascending:false}))).map(present);},
+    async list(){
+      const rows=await result(B.supabase.from('bv_orders').select(selection).neq('status','expired').order('created_at',{ascending:false}));
+      return rows.filter(row=>!['pending','failed'].includes(row.status)||Date.parse(row.created_at)+900000>Date.now()).map(present);
+    },
     async createOrder(details){
-      const fingerprint=JSON.stringify([B.AuthStore.get()?.id || details.email,details]);
-      const saved=JSON.parse(sessionStorage.getItem('bv_checkout')||'null');
-      const id=saved?.fingerprint===fingerprint ? saved.id : crypto.randomUUID();
-      sessionStorage.setItem('bv_checkout',JSON.stringify({id,fingerprint}));
-      if(!B.AuthStore.get()){let token=sessionStorage.getItem('bv_guest_token_'+id);if(!token){token=crypto.randomUUID();sessionStorage.setItem('bv_guest_token_'+id,token);}await action('guest-start',{id,email:details.email,token});sessionStorage.setItem('bv_guest_token',token);}
-      try { return await action('checkout',{...details,id,guestToken:B.AuthStore.get()?undefined:sessionStorage.getItem('bv_guest_token')}); }
-      catch(error){if(error.message==='This payment session has ended.')sessionStorage.removeItem('bv_checkout');throw error;}
+      const user=B.AuthStore.get();
+      const owner=user?.id || details.email.trim().toLowerCase();
+      const fingerprint=JSON.stringify([owner,details.books,details.bits,details.coupon,details.expectedAmount]);
+      const slots=JSON.parse(sessionStorage.getItem('bv_open_checkouts')||'[]').filter(slot=>slot.expiresAt>Date.now());
+      const saved=slots.find(slot=>slot.fingerprint===fingerprint);
+      const id=saved?.id || crypto.randomUUID();
+      const remember=slot=>{
+        const rest=slots.filter(item=>item.fingerprint!==fingerprint);
+        if(slot)rest.push(slot);
+        sessionStorage.setItem('bv_open_checkouts',JSON.stringify(rest));
+      };
+      remember(saved || {id,fingerprint,expiresAt:Date.now()+900000});
+      try {
+        let guestToken;
+        if(!user){
+          guestToken=sessionStorage.getItem('bv_guest_token_'+id)||crypto.randomUUID();
+          sessionStorage.setItem('bv_guest_token_'+id,guestToken);
+          await action('guest-start',{id,email:details.email,token:guestToken});
+        }
+        const order=await action('checkout',{...details,id,guestToken});
+        remember(order.paid?null:{id:order.id,fingerprint,expiresAt:order.expiresAt||Date.now()+900000});
+        return order;
+      } catch(error){
+        if(['This payment session has ended.','Start a new checkout.'].includes(error.message)){
+          remember(null);
+          if(saved)return this.createOrder(details);
+        }
+        throw error;
+      }
     },
     async getStatus(id){
       if(!B.AuthStore.get()){
@@ -783,10 +864,25 @@
 'use strict';
 (function (w) {
   let timer;
-  function show(message, type) {
+  function show(message, type, duration=3000, action) {
     let node = document.getElementById('bookivo-toast');
     if (!node) { node=document.createElement('div'); node.id='bookivo-toast'; node.className='toast'; node.setAttribute('role','status'); node.setAttribute('aria-live','polite'); document.body.appendChild(node); }
-    node.textContent=message; node.dataset.type=type||'info'; node.classList.add('is-visible'); clearTimeout(timer); timer=setTimeout(()=>node.classList.remove('is-visible'),3000);
+    node.textContent=message;
+    if(action){
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=action.label;
+      button.onclick=()=>{ hide(); action.run(); };
+      node.append(' ',button);
+    }
+    function hide(){
+      node.classList.remove('is-visible');
+      node.querySelector('button')?.remove();
+    }
+    node.dataset.type=type||'info';
+    node.classList.add('is-visible');
+    clearTimeout(timer);
+    timer=setTimeout(hide,duration);
   }
   w.Bookivo.Toast={show}; w.showToast=show;
 })(window);
@@ -1009,7 +1105,33 @@
   const label=document.createElement('span');label.textContent='You have a coupon: '+offer.code+' ';const btn=document.createElement('button');btn.type='button';btn.textContent='APPLY NOW';line.append(label,btn);anchor.after(line);
   btn.onclick=async()=>{btn.disabled=true;try{const checked=await B.Api.coupons.validate(offer.code,[book]);if(!checked.valid){B.Toast.show(checked.message,'error');return;}const result=B.Pricing.calculateOrder({items:[book],mode:'coupon',couponCode:offer.code,nowIST:new Date()});sessionStorage.setItem('bv_selected_coupon',offer.code);price.replaceChildren();const total=document.createElement('strong');total.textContent=B.Format.rupees(result.total);const before=document.createElement('del');before.textContent=B.Format.rupees(book.price);price.append(total,' ',before);const sticky=document.querySelector('[data-sticky-buy] strong');if(sticky)sticky.textContent=B.Format.rupees(result.total);label.textContent=offer.code+' applied. Save '+B.Format.rupees(result.discountTotal)+' at checkout. ';btn.textContent='APPLIED';btn.disabled=true;const buy=document.querySelector('#buyNowBtn');if(buy)buy.textContent='Buy Now · '+B.Format.rupees(result.total);B.Toast.show('Coupon applied successfully.','success');}catch(e){B.Toast.show(e.message,'error');}finally{btn.disabled=btn.textContent==='APPLIED';}};
  }};
- B.Download={async start(book,button){const old=button.textContent;button.disabled=true;button.textContent='Preparing download…';try{const r=await fetch(book.fileUrl);if(!r.ok)throw Error('Download unavailable. Please retry.');const blob=await r.blob();const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='BOOKIVO-AI-Toolkit.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){B.Toast.show(e.message||'Download failed. Please retry.','error');}finally{button.disabled=false;button.textContent=old;}}};
+ B.Download = {
+   async pdf(book) {
+     const bucket=B.supabase.storage.from('bookivo-private-books');
+     return B.Api.orders.result(bucket.download(book.slug+'/book.pdf'));
+   },
+   async start(book,button) {
+     if(!B.AuthStore.get()){ B.Api.orders.signIn(); return; }
+     const label=button.textContent;
+     button.disabled=true;
+     button.textContent='Preparing download…';
+     try {
+       const url=URL.createObjectURL(await this.pdf(book));
+       const link=document.createElement('a');
+       link.href=url;
+       link.download=book.slug+'.pdf';
+       document.body.append(link);
+       link.click();
+       link.remove();
+       setTimeout(()=>URL.revokeObjectURL(url),60000);
+     } catch {
+       B.Toast.show('Download unavailable. Sign in with your purchase email and retry.','error');
+     } finally {
+       button.disabled=false;
+       button.textContent=label;
+     }
+   }
+ };
 })(window.Bookivo);
 ;
 // js/components/profile-name.js
@@ -1224,9 +1346,10 @@
     const saved=B.Storage.read('checkout_draft',{});form.reset();form.elements.name.value=saved.name||'';form.elements.email.value=saved.email||'';form.elements.phone.value=saved.phone||'';form.elements.coupon.value=saved.coupon||'';form.elements.pages.value=saved.pages||'0';
     form.elements.email.value=user?.email||saved.email||'';
     form.elements.email.readOnly=!!user;
+    if(currentItems.every(book=>book.id==='book-4')) form.elements.coupon.value='';
     form.elements.name.value=saved.name||user?.name||'';
     $('[data-checkout-error]').textContent=''; $('.checkout-submit').textContent='BUY NOW';
-    const automatic=(window.bookivoSettings?.offers||[]).find(o=>o.auto && o.code!=='PARTNER_PATTERN' && currentItems.some(i=>i.price*100>o.minimum && (!o.book_ids || o.book_ids.includes(i.id))));auto19=!!automatic;if(auto19){appliedCoupon=automatic.code;form.elements.coupon.value=automatic.code;modal.querySelector('[data-remove-auto]').hidden=false;$('.discount-message').textContent='Offer applied';}else modal.querySelector('[data-remove-auto]').hidden=true;
+    const automatic=(window.bookivoSettings?.offers||[]).find(o=>o.auto && o.code!=='PARTNER_PATTERN' && currentItems.some(i=>i.id!=='book-4' && i.price*100>o.minimum && (!o.book_ids || o.book_ids.includes(i.id))));auto19=!!automatic;if(auto19){appliedCoupon=automatic.code;form.elements.coupon.value=automatic.code;modal.querySelector('[data-remove-auto]').hidden=false;$('.discount-message').textContent='Offer applied';}else modal.querySelector('[data-remove-auto]').hidden=true;
     setMode(auto19?'coupon':B.AuthStore.get()?'pages':'coupon');if(saved.pages&&!auto19)form.elements.pages.value=saved.pages;
     const selected=sessionStorage.getItem('bv_selected_coupon');if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
     updateButton();B.Track.event('InitiateCheckout',{content_ids:currentItems.map(book=>book.id),value:currentItems.reduce((sum,book)=>sum+book.price,0),currency:'INR'});B.Modal.open(modal);
@@ -1238,7 +1361,7 @@
     if(activeMode==='coupon'&&form.elements.coupon.value.trim()&&appliedCoupon!==form.elements.coupon.value.trim().toUpperCase()){B.Toast.show('Click Apply to verify your coupon before paying.','error');return;}
     const pricing=updatePricing();if(pricing.warnings.length){$('[data-checkout-error]').textContent=pricing.warnings.join(' ');return;}
     $('.checkout-submit').disabled=true;$('.checkout-submit').textContent='Creating secure checkout…';
-    let gatewayOpened=false;
+    let gatewayOpened=false,canResume=false;
     try {
       const details = {visitor:localStorage.bv_visitor,source:sessionStorage.bv_source,device:matchMedia('(max-width:760px)').matches?'Mobile':'Desktop',name,email,phone,books:currentItems.map(book=>book.id).sort(),
         bits:activeMode==='pages'?pricing.pagesUsed:0, coupon:activeMode==='coupon'?appliedCoupon:'',
@@ -1256,9 +1379,19 @@
       if(gateway?.paymentDetails){location.assign(new URL('thankyou.html?order_id='+encodeURIComponent(result.id),document.baseURI));return;}
       const status=await B.Api.orders.getStatus(result.id);
       if(status?.status==='paid'){location.assign(new URL('thankyou.html?order_id='+encodeURIComponent(result.id),document.baseURI));return;}
+      canResume=['pending','failed'].includes(status?.status) && result.expiresAt>Date.now();
+      if(canResume){
+        B.Modal.open(modal);
+        $('[data-checkout-error]').textContent='';
+        B.Toast.show('Payment paused.','error',2000,{
+          label:'Continue checkout',
+          run:()=>{ if(!modal.hidden && !$('.checkout-submit').disabled) form.requestSubmit(); }
+        });
+        return;
+      }
       throw new Error(gateway?.error?.message || 'Payment window closed. You can retry when ready.');
     } catch(error) { if(gatewayOpened)B.Modal.open(modal);$('[data-checkout-error]').textContent=error.message;B.Toast.show(error.message,'error'); }
-    finally { $('.checkout-submit').textContent='BUY NOW'; updateButton(); }
+    finally { $('.checkout-submit').textContent=canResume?'Continue checkout':'BUY NOW'; updateButton(); }
   }
   let sdk;
   function loadCashfree() {

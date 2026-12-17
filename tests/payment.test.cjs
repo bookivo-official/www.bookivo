@@ -1,6 +1,6 @@
 // Exercise the actual Edge handler offline using simulated provider and database responses.
 const assert=require('node:assert/strict'),{createHmac}=require('node:crypto');
-const order={id:'20000000-0000-0000-0000-000000000001',user_id:'10000000-0000-0000-0000-000000000001',amount:2500,status:'pending'};
+const order={created_at:new Date().toISOString(),id:'20000000-0000-0000-0000-000000000001',user_id:'10000000-0000-0000-0000-000000000001',amount:2500,status:'pending'};
 const secret='local-test-fixture';
 const env={SUPABASE_URL:'https://db.example.test',SUPABASE_SERVICE_ROLE_KEY:'fixture',SUPABASE_ANON_KEY:'public-fixture',CASHFREE_ENVIRONMENT:'sandbox',CASHFREE_APP_ID:'fixture',CASHFREE_SECRET_KEY:secret,BOOKIVO_SITE_URL:'https://book.example.test',BOOKIVO_SANDBOX_TESTERS:order.user_id};
 let offer={code:'TEST',enabled:true,percent:10,minimum:0,book_ids:['book-2']};let calledHost;

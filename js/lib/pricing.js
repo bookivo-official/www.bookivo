@@ -31,7 +31,7 @@
       const byId=new Map();
       for(const item of [...items].sort((a,b)=>String(a.id).localeCompare(String(b.id)))){
         const price=Math.round(item.price*100);
-        const cents=offer && (!offer.book_ids || offer.book_ids.includes(item.id)) && price>offer.minimum ? Math.min(remaining,Math.round(price*offer.percent/100)):0;
+        const cents=item.id!=='book-4' && offer && (!offer.book_ids || offer.book_ids.includes(item.id)) && price>offer.minimum ? Math.min(remaining,Math.round(price*offer.percent/100)):0;
         remaining-=cents;byId.set(item.id,cents/100);
       }
       const lines=items.map(item=>({...item,discount:byId.get(item.id),total:item.price-byId.get(item.id)}));
@@ -64,7 +64,8 @@
     const lines = items.map(item => {
       const price = Math.max(0, Math.floor(Number(item.price) || 0));
       let discount = 0;
-      if (couponRate && String(input.couponCode).trim().toUpperCase()==='BOOKIVO') discount = price > 100 ? Math.round(price * 2) / 100 : 0;
+      if (item.id === 'book-4') discount = 0;
+      else if (couponRate && String(input.couponCode).trim().toUpperCase()==='BOOKIVO') discount = price > 100 ? Math.round(price * 2) / 100 : 0;
       else if (mode === 'coupon' && couponRate) discount = Math.floor(price * clampPercent(couponRate) / 100);
       if (mode === 'pages' && price > 99) {
         discount = Math.min(pagesLeft, Math.floor(price * 0.20));
@@ -75,7 +76,7 @@
     const discountTotal = lines.reduce((sum, line) => sum + line.discount, 0);
     return whole({ lines, subtotal, discountTotal, total: subtotal - discountTotal, appliedLabel: discountTotal ? label : '', pagesUsed, warnings });
   }
-  function whole(result){let cents=Math.round(result.total*100)%100;result.rounding=cents/100;for(const line of [...result.lines].sort((a,b)=>b.discount-a.discount || String(b.id).localeCompare(String(a.id)))){const take=Math.min(cents,Math.round(line.total*100));line.discount+=take/100;line.total-=take/100;cents-=take;}result.total=Math.floor(Math.round(result.total*100)/100);result.discountTotal=result.subtotal-result.total;return result;}
+  function whole(result){let cents=Math.round(result.total*100)%100;result.rounding=cents/100;for(const line of result.lines.filter(line=>line.id!=='book-4').sort((a,b)=>b.discount-a.discount || String(b.id).localeCompare(String(a.id)))){const take=Math.min(cents,Math.round(line.total*100));line.discount+=take/100;line.total-=take/100;cents-=take;}result.total=Math.floor(Math.round(result.total*100)/100);result.discountTotal=result.subtotal-result.total;return result;}
   function pagesEarned(items) { return (items || []).reduce((sum, item) => sum + (Number(item.price) > 249 ? 50 : 0), 0); }
   return { COUPONS, SCRATCH_ODDS, getISTDate, is19thIST, clampPercent, calculateOrder, pagesEarned };
 });

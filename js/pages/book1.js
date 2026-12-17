@@ -62,7 +62,7 @@
     }));
     w.BookivoBookCanReview = canReview;
     w.BookivoProduct=book;
-    await loadBookPageScript(book.id==='book-3'?'BOOK-2':bookFolder);
+    await loadBookPageScript(book.pdf?'BOOK-2':bookFolder);
     B.ProductOffer.bind(book,page.querySelector('.purchase-row'),page.querySelector('[data-book-price]'));
   }
   B.PageHandlers.book1 = init;

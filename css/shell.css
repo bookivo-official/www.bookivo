@@ -308,3 +308,4 @@ body[data-page="home"] .why-card:hover{transform:translateY(-6px);box-shadow:var
 @media(max-width:860px){html body:is([data-page="book"],[data-page="book1"]) .floating-actions{bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
 
 html{scroll-padding-top:130px}
+.toast.is-visible:has(button){pointer-events:auto;z-index:10000}.toast button{background:white;color:#b91c1c;border:0;border-radius:20px;font-weight:700;padding:8px 12px;cursor:pointer}

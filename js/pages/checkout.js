@@ -68,9 +68,10 @@
     const saved=B.Storage.read('checkout_draft',{});form.reset();form.elements.name.value=saved.name||'';form.elements.email.value=saved.email||'';form.elements.phone.value=saved.phone||'';form.elements.coupon.value=saved.coupon||'';form.elements.pages.value=saved.pages||'0';
     form.elements.email.value=user?.email||saved.email||'';
     form.elements.email.readOnly=!!user;
+    if(currentItems.every(book=>book.id==='book-4')) form.elements.coupon.value='';
     form.elements.name.value=saved.name||user?.name||'';
     $('[data-checkout-error]').textContent=''; $('.checkout-submit').textContent='BUY NOW';
-    const automatic=(window.bookivoSettings?.offers||[]).find(o=>o.auto && o.code!=='PARTNER_PATTERN' && currentItems.some(i=>i.price*100>o.minimum && (!o.book_ids || o.book_ids.includes(i.id))));auto19=!!automatic;if(auto19){appliedCoupon=automatic.code;form.elements.coupon.value=automatic.code;modal.querySelector('[data-remove-auto]').hidden=false;$('.discount-message').textContent='Offer applied';}else modal.querySelector('[data-remove-auto]').hidden=true;
+    const automatic=(window.bookivoSettings?.offers||[]).find(o=>o.auto && o.code!=='PARTNER_PATTERN' && currentItems.some(i=>i.id!=='book-4' && i.price*100>o.minimum && (!o.book_ids || o.book_ids.includes(i.id))));auto19=!!automatic;if(auto19){appliedCoupon=automatic.code;form.elements.coupon.value=automatic.code;modal.querySelector('[data-remove-auto]').hidden=false;$('.discount-message').textContent='Offer applied';}else modal.querySelector('[data-remove-auto]').hidden=true;
     setMode(auto19?'coupon':B.AuthStore.get()?'pages':'coupon');if(saved.pages&&!auto19)form.elements.pages.value=saved.pages;
     const selected=sessionStorage.getItem('bv_selected_coupon');if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
     updateButton();B.Track.event('InitiateCheckout',{content_ids:currentItems.map(book=>book.id),value:currentItems.reduce((sum,book)=>sum+book.price,0),currency:'INR'});B.Modal.open(modal);
@@ -82,7 +83,7 @@
     if(activeMode==='coupon'&&form.elements.coupon.value.trim()&&appliedCoupon!==form.elements.coupon.value.trim().toUpperCase()){B.Toast.show('Click Apply to verify your coupon before paying.','error');return;}
     const pricing=updatePricing();if(pricing.warnings.length){$('[data-checkout-error]').textContent=pricing.warnings.join(' ');return;}
     $('.checkout-submit').disabled=true;$('.checkout-submit').textContent='Creating secure checkout…';
-    let gatewayOpened=false;
+    let gatewayOpened=false,canResume=false;
     try {
       const details = {visitor:localStorage.bv_visitor,source:sessionStorage.bv_source,device:matchMedia('(max-width:760px)').matches?'Mobile':'Desktop',name,email,phone,books:currentItems.map(book=>book.id).sort(),
         bits:activeMode==='pages'?pricing.pagesUsed:0, coupon:activeMode==='coupon'?appliedCoupon:'',
@@ -100,9 +101,19 @@
       if(gateway?.paymentDetails){location.assign(new URL('thankyou.html?order_id='+encodeURIComponent(result.id),document.baseURI));return;}
       const status=await B.Api.orders.getStatus(result.id);
       if(status?.status==='paid'){location.assign(new URL('thankyou.html?order_id='+encodeURIComponent(result.id),document.baseURI));return;}
+      canResume=['pending','failed'].includes(status?.status) && result.expiresAt>Date.now();
+      if(canResume){
+        B.Modal.open(modal);
+        $('[data-checkout-error]').textContent='';
+        B.Toast.show('Payment paused.','error',2000,{
+          label:'Continue checkout',
+          run:()=>{ if(!modal.hidden && !$('.checkout-submit').disabled) form.requestSubmit(); }
+        });
+        return;
+      }
       throw new Error(gateway?.error?.message || 'Payment window closed. You can retry when ready.');
     } catch(error) { if(gatewayOpened)B.Modal.open(modal);$('[data-checkout-error]').textContent=error.message;B.Toast.show(error.message,'error'); }
-    finally { $('.checkout-submit').textContent='BUY NOW'; updateButton(); }
+    finally { $('.checkout-submit').textContent=canResume?'Continue checkout':'BUY NOW'; updateButton(); }
   }
   let sdk;
   function loadCashfree() {
