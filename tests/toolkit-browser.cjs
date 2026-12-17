@@ -33,7 +33,8 @@ const server=http.createServer((req,res)=>{
       if(url.pathname.startsWith('/storage/')){
         loads.push(endpoint);
         if(endpoint==='book.pdf'){
-          const source=url.pathname.includes('/master-money/')?process.env.TEST_MONEY_PDF:process.env.TEST_TOOLKIT_PDF;
+          const slug=url.pathname.split('/').at(-2);
+          const source=process.env['TEST_'+slug.split('-').at(-1).toUpperCase()+'_PDF'];
           return route.fulfill({...(source?{path:source}:{body:'%PDF-1.7 fixture'}),contentType:'application/pdf',headers:{'access-control-allow-origin':'*'}});
         }
         if(endpoint==='prompts.json'){
@@ -46,7 +47,7 @@ const server=http.createServer((req,res)=>{
         return route.fulfill({path:image,contentType:'image/png',headers:{'access-control-allow-origin':'*'}});
       }
       if(endpoint==='bv_public_settings')return reply({disabled:false,offers:[{code:'BOOKIVO',percent:2,minimum:10000,cap:null,listed:true,show_product:true,book_ids:['book-3']}],banner:'BOOKIVO'});
-      if(endpoint==='bv_books')return reply([{id:'cookbook'},{id:'book-2'},{id:'book-3'},{id:'book-4'}].filter(b=>!url.searchParams.get('id')||url.searchParams.get('id').includes(b.id)));
+      if(endpoint==='bv_books')return reply([{id:'cookbook'},{id:'book-2'},{id:'book-3'},{id:'book-4'},{id:'book-5'},{id:'book-6'}].filter(b=>!url.searchParams.get('id')||url.searchParams.get('id').includes(b.id)));
       if(endpoint==='user')return reply(user);
       if(endpoint==='bv_profiles')return reply({bits:0,welcome_state:'dismissed'});
       if(endpoint==='bv_library')return libraryError?reply({message:'Offline'},503):reply(entries);
@@ -69,7 +70,7 @@ const server=http.createServer((req,res)=>{
     await page.locator('.site-footer').scrollIntoViewIfNeeded();const author=await page.locator('.footer-author').boundingBox(),social=await page.locator('.social-strip').boundingBox();assert.ok(author.x>social.x+social.width-1);await page.screenshot({path:path.join(root,'../.bookivo-qa/toolkit-footer.png')});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(root,'../.bookivo-qa/toolkit-product.png')});
     for(const [width,height] of [[320,568],[390,844],[1366,768]]){
       await page.setViewportSize({width,height});
-      for(const n of [1,2,3,4]){await page.goto(origin+(n===4?'/master-money/index.html':'/BOOK-'+n+'/index.html'));await page.waitForFunction(()=>!!window.BookivoProduct||document.querySelector('#addToCartBtn')?.textContent.includes('Add'));await page.locator('#buyNowBtn').waitFor();
+      for(const n of [1,2,3,4,5,6]){await page.goto(origin+(n>=4?'/master-'+['money','yourself','business'][n-4]+'/index.html':'/BOOK-'+n+'/index.html'));await page.waitForFunction(()=>!!window.BookivoProduct||document.querySelector('#addToCartBtn')?.textContent.includes('Add'));await page.locator('#buyNowBtn').waitFor();
        if(width>=861)for(const id of ['buyNowBtn','addToCartBtn']){const box=await page.locator('#'+id).boundingBox();assert.ok(box.y>=0&&box.y+box.height<=height,'Above fold '+n+' '+width+' '+id+' '+JSON.stringify(box));}
        if(width<861){const gallery=await page.locator('.gallery-main').boundingBox();assert.ok(Math.abs(gallery.width/gallery.height-16/9)<0.02);const desc=page.locator(n===1?'.benefits':'.portrait-subtitle');const d=await desc.boundingBox(),b=await page.locator('#buyNowBtn').boundingBox();assert.ok(b.y>=d.y+d.height);}
        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -77,14 +78,14 @@ const server=http.createServer((req,res)=>{
       }
     }
     await page.goto(origin+'/coupons.html');await page.getByRole('button',{name:'Copy code',exact:true}).first().click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'BOOKIVO');
-    for(const [id,slug,pages,width] of [['book-3','ai-toolkit',38,390],['book-4','master-money',39,1366]]){
+    for(const [id,slug,pages,width] of [['book-3','ai-toolkit',38,390],['book-4','master-money',39,1366],['book-5','master-yourself',60,390],['book-6','master-business',65,1366]]){
       entries=[{...row,book_id:id,book:{id,title:slug,pages,storage_prefix:slug}}];
       await page.setViewportSize({width,height:800});
       await page.goto(origin+'/read.html?book='+id);
       const reader=page.frameLocator('iframe');
       const download=reader.locator('#downloadBtn[href^="blob:"]');
       await download.waitFor();
-      if(process.env.TEST_MONEY_PDF && process.env.TEST_TOOLKIT_PDF){
+      if(process.env['TEST_'+slug.split('-').at(-1).toUpperCase()+'_PDF']){
         await reader.locator('#book img[src^="blob:"]').first().waitFor({state:'attached'});
         await reader.locator('#loader').waitFor({state:'hidden'});
         await reader.locator('#nextBtn').click();
@@ -120,7 +121,7 @@ const server=http.createServer((req,res)=>{
     await page.getByRole('button',{name:/Download your ebook/}).waitFor();
     await page.evaluate(async()=>{Bookivo.Api.orders.getStatus=async()=>({status:'cancelled',orderId:'test',items:[]});await Bookivo.PageHandlers.thankyou();});
     assert.equal(await page.getByRole('button',{name:/Download your ebook/}).count(),0);
-    await page.goto(origin+'/index.html');await page.locator('#home-books .book-card').first().waitFor();assert.equal(await page.locator('#home-books .book-card').count(),4);
+    await page.goto(origin+'/index.html');await page.locator('#home-books .book-card').first().waitFor();assert.equal(await page.locator('#home-books .book-card').count(),6);
     await page.evaluate(async()=>{const session={user:{id:'google-test',app_metadata:{provider:'google'},user_metadata:{}}};Bookivo.supabase.auth.getSession=async()=>({data:{session}});Bookivo.supabase.auth.updateUser=async({data})=>({data:{user:{user_metadata:data}}});Bookivo.AuthStore.set({id:'google-test',name:'bookivouser'});await Bookivo.ensureProfileName();});
     await page.getByLabel('Your name',{exact:true}).waitFor();assert.equal(await page.getByLabel('Your name',{exact:true}).getAttribute('maxlength'),'12');await page.getByRole('button',{name:'Close name prompt'}).click();assert.equal(await page.evaluate(()=>Bookivo.AuthStore.get().name),'bookivouser');
     await page.evaluate(async()=>{localStorage.removeItem('bv_name_google-test');await Bookivo.ensureProfileName();});await page.getByLabel('Your name',{exact:true}).fill('Samson');await page.getByRole('button',{name:'Save name',exact:true}).click();assert.equal(await page.evaluate(()=>Bookivo.AuthStore.get().name),'Samson');

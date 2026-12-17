@@ -5,7 +5,7 @@ const SUPABASE_PUBLISHABLE_KEY = publicConfig.publishableKey || "";
 const mainPage = new URL('../index.html',location.href);
 const preferredPage = new URL(new URLSearchParams(location.search).get('next') || sessionStorage.getItem('bv_after_signin') || mainPage.href, mainPage);
 const allowedReturn = ['read.html','my-books.html','cart.html','orders.html','pages.html','tickets.html','the-cookbook-99-recipes/','25-ai-prompts-for-cinematic-portraits/','the-ai-toolkit/','Free calculater/index.html','thankyou.html','account.html','index.html'];
-allowedReturn.push('master-money/','BOOK-1/index.html','BOOK-2/index.html','BOOK-3/index.html');
+allowedReturn.push('master-money/','master-yourself/','master-business/','BOOK-1/index.html','BOOK-2/index.html','BOOK-3/index.html');
 const REDIRECT_AFTER_LOGIN = preferredPage.origin===mainPage.origin &&
   allowedReturn.some(name=>preferredPage.pathname===new URL(name,mainPage).pathname) ? preferredPage.href : mainPage.href;
 

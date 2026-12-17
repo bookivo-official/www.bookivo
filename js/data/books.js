@@ -91,11 +91,125 @@
     "isReal": true,
     "pdf": true
   };
+  const yourselfBook = {
+    "id": "book-5",
+    "slug": "master-yourself",
+    "url": "master-yourself/",
+    "title": "Master Yourself",
+    "subtitle": "15 Timeless Lessons on Discipline, Focus, Habits & Taking Action",
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "tags": [
+      "Build better habits",
+      "Protect your focus",
+      "Take action",
+      "discipline",
+      "focus",
+      "habits"
+    ],
+    "price": 99,
+    "mrp": 99,
+    "pages": 60,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-17",
+    "cover": "master-yourself/cover.jpg",
+    "gallery": [
+      "master-yourself/hero.jpg",
+      "master-yourself/contents.jpg",
+      "master-yourself/learn.jpg",
+      "master-yourself/chapter.jpg"
+    ],
+    "description": "Build habits that survive busy days. Learn to protect your focus, spot the cues behind distractions and turn a goal into a daily routine.",
+    "learn": [
+      "Build better habits",
+      "Protect your focus",
+      "Take action"
+    ],
+    "chapters": [],
+    "faq": [
+      {
+        "q": "What is included?",
+        "a": "60 pages with 15 lessons, a one-page cheat sheet and a 30-day action plan."
+      },
+      {
+        "q": "Which tools can I use?",
+        "a": "The guide includes a a personal discipline worksheet, a habit and focus tracker and a 30-day action plan."
+      },
+      {
+        "q": "How do I read it?",
+        "a": "After payment, sign in with your checkout email and open My Shelf. Read online or download the PDF for offline use."
+      }
+    ],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  };
+  const businessBook = {
+    "id": "book-6",
+    "slug": "master-business",
+    "url": "master-business/",
+    "title": "Master Business",
+    "subtitle": "16 Essential Business Lessons Nobody Taught You in School",
+    "author": "the_samsonpaul",
+    "category": "Financials",
+    "tags": [
+      "Find a real need",
+      "Test your idea",
+      "Build for growth",
+      "entrepreneurship",
+      "startup",
+      "MVP"
+    ],
+    "price": 99,
+    "mrp": 99,
+    "pages": 65,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-17",
+    "cover": "master-business/cover.jpg",
+    "gallery": [
+      "master-business/hero.jpg",
+      "master-business/contents.jpg",
+      "master-business/learn.jpg",
+      "master-business/chapter.jpg"
+    ],
+    "description": "Test a business idea before you spend. Identify a customer need, plan a first version and check whether each sale can pay for growth.",
+    "learn": [
+      "Find a real need",
+      "Test your idea",
+      "Build for growth"
+    ],
+    "chapters": [],
+    "faq": [
+      {
+        "q": "What is included?",
+        "a": "65 pages with 16 lessons, a one-page cheat sheet and a 30-day action plan."
+      },
+      {
+        "q": "Which tools can I use?",
+        "a": "The guide includes a business idea validation worksheet, a mvp planning template and a profitability and customer acquisition worksheet."
+      },
+      {
+        "q": "How do I read it?",
+        "a": "After payment, sign in with your checkout email and open My Shelf. Read online or download the PDF for offline use."
+      }
+    ],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  };
   cookbook.url='the-cookbook-99-recipes/';
   portraitBook.url='25-ai-prompts-for-cinematic-portraits/';
   toolkitBook.url='the-ai-toolkit/';
   cookbook.folder = 'BOOK-1';
 
   w.Bookivo.Data = w.Bookivo.Data || {};
-  w.Bookivo.Data.books = [cookbook, portraitBook, toolkitBook, moneyBook];
+  w.Bookivo.Data.books = [cookbook, portraitBook, toolkitBook, moneyBook, yourselfBook, businessBook];
 })(window);
