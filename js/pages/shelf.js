@@ -4,9 +4,10 @@
   const esc=B.Dom.escapeHTML;
   const percent=r=>r.reading_status==='next_up'?0:Math.round(100*r.last_page/r.book.pages);
   B.PageHandlers['my-books']=async function shelf(){
-    if(!B.AuthStore.get()){B.Api.orders.signIn();return;}
+    const guest=!B.AuthStore.get();
+    if(guest&&!B.Api.orders.guestAccess()){B.Api.orders.signIn();return;}
     const root=document.querySelector('#pageMain');
-    root.innerHTML=`<section class="shelf-room"><header class="shelf-heading"><h1>My Shelf</h1><p>Your personal digital library</p></header>
+    root.innerHTML=`<section class="shelf-room"><header class="shelf-heading"><h1>My Shelf</h1><p>${guest?'Guest purchase · Sign in with your checkout email for your full library.':'Your personal digital library'}</p></header>
       <div class="shelf-tools"><div class="shelf-tabs" role="group" aria-label="Library view"><button data-tab="shelves" aria-pressed="true">Shelves</button><button data-tab="all" aria-pressed="false">All Books</button></div>
       <input type="search" aria-label="Search in My Shelf" placeholder="Search in My Shelf"><select aria-label="Sort books"><option value="recent">Recently purchased</option><option value="title">Title</option><option value="opened">Recently opened</option><option value="progress">Reading progress</option></select></div>
       <div data-content aria-live="polite"></div></section>`;

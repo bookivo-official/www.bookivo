@@ -225,8 +225,23 @@ Deno.serve(async request=>{
         return response({id});
       }
     }
-    const guest=!!body.guestToken && ["checkout","status"].includes(body.action);
+    const guest=!!body.guestToken && ["checkout","status","guest-library"].includes(body.action);
     const user=guest?await guestOwner(body.guestToken,body.id):await customer(request);
+    if(guest && body.action==="guest-library"){
+      const ord=await readOrder(body.id,user.id);
+      requireValue(ord.status==="paid",403,"Payment has not been confirmed.");
+      const rows=await database("bv_library?user_id=eq."+user.id+"&order_id=eq."+ord.id+"&revoked_at=is.null&select=book_id,last_page,reading_status,purchased_at");
+      const files:Record<string,string>={"book-3":"ai-toolkit","book-4":"master-money","book-5":"master-yourself","book-6":"master-business"};
+      const eligible=rows.filter((r:any)=>Object.hasOwn(files,r.book_id));
+      if(!body.book)return response({rows:eligible});
+      requireValue(eligible.some((r:any)=>r.book_id===body.book),403,"This ebook is not in this purchase.");
+      const signed=await fetch(db+"/storage/v1/object/sign/bookivo-private-books/"+files[body.book]+"/book.pdf",{
+        method:"POST",headers:{apikey:admin,Authorization:"Bearer "+admin,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:120})
+      });
+      requireValue(signed.ok,503,"Could not prepare this PDF.");
+      const {signedURL}=await signed.json();
+      return response({url:db+"/storage/v1"+signedURL});
+    }
     if(guest && body.action==="checkout")requireValue(body.bits===0 && user.email===String(body.email).toLowerCase(),400,"Use the checkout email entered for this order.");
     if(body.action==="ticket"){
       requireValue(typeof body.message==="string" && body.message.trim().length>0 && body.message.length<=1000 &&

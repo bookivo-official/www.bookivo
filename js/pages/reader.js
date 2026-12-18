@@ -2,7 +2,8 @@
 (function(B){
   B.PageHandlers.read=async function(){
     const root=document.querySelector('#pageMain');
-    if(!B.AuthStore.get()){B.Api.orders.signIn();return;}
+    const guest=!B.AuthStore.get();
+    if(guest&&!B.Api.orders.guestAccess()){B.Api.orders.signIn();return;}
     const id=new URLSearchParams(location.search).get('book');
     const local=await B.Api.books.get(id);
     if(!local){root.innerHTML='<p>Book unavailable. <a href="my-books.html">My Shelf</a></p>';return;}
@@ -17,6 +18,10 @@
     const book=entry.book, bucket=B.supabase.storage.from('bookivo-private-books');
     root.innerHTML=`<section class="library-reader"><header><a href="my-books.html">← My Shelf</a><strong>${B.Dom.escapeHTML(book.title)}</strong><button data-unread>Mark unread</button><button data-finish hidden>Mark finished</button></header><p role="status" data-save></p><div data-stage></div></section>`;
     const note=root.querySelector('[data-save]'), finish=root.querySelector('[data-finish]');
+    if(guest){
+      root.querySelector('[data-unread]').hidden=true;
+      note.textContent='Guest access · Sign in with your checkout email to save progress.';
+    }
     let revision=entry.revision, pending,writing=false,locked=false,timer,lastKey='',exiting=false;
     async function drain(){
       if(writing||locked)return;
@@ -54,7 +59,7 @@
         if(!prompts)prompts=await (await B.Api.orders.result(bucket.download(book.storage_prefix+'/prompts.json'))).text().then(JSON.parse);
         return prompts[page];
       },
-      progress(page){last=page;finish.hidden=page!==book.pages;save(page);}
+      progress(page){if(guest)return;last=page;finish.hidden=page!==book.pages;save(page);}
     };
     finish.onclick=()=>{if(last===book.pages)save(last,'finished');};
     root.querySelector('[data-unread]').onclick=()=>save(1,'next_up');

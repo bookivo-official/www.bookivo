@@ -51,7 +51,11 @@ const server=http.createServer((req,res)=>{
       if(endpoint==='user')return reply(user);
       if(endpoint==='bv_profiles')return reply({bits:0,welcome_state:'dismissed'});
       if(endpoint==='bv_library')return libraryError?reply({message:'Offline'},503):reply(entries);
-      if(endpoint==='bookivo-store'){const body=route.request().postDataJSON();writes.push(body);if(body.action==='coupon')return reply(body.code==='BOOKIVO'?{valid:true,message:'Coupon applied successfully.',offer:{code:'BOOKIVO',percent:2,minimum:10000,cap:null,book_ids:['book-3']}}:{valid:false,message:'You entered the wrong coupon code.'});if(body.action==='prime')return reply({reply:'Once payment is confirmed, open My Shelf.'});return body.action==='checkout'?reply({id:body.id,session:'offline-session',mode:'production',expiresAt:Date.now()+900000}):reply({revision:body.revision+1});}
+      if(endpoint==='bookivo-store'){const body=route.request().postDataJSON();writes.push(body);
+        const series=['book-4','book-5','book-6'];
+        if(body.action==='status')return reply({status:'paid',amount:14900,items:series.map(id=>({id}))});
+        if(body.action==='guest-library')return reply(body.book?{url:'https://fixture.supabase.co/storage/test/book.pdf'}:{rows:series.map(book_id=>({book_id,last_page:1,reading_status:'next_up'}))});
+        if(body.action==='coupon')return reply(body.code==='BOOKIVO'?{valid:true,message:'Coupon applied successfully.',offer:{code:'BOOKIVO',percent:2,minimum:10000,cap:null,book_ids:['book-3']}}:{valid:false,message:'You entered the wrong coupon code.'});if(body.action==='prime')return reply({reply:'Once payment is confirmed, open My Shelf.'});return body.action==='checkout'?reply({id:body.id,session:'offline-session',mode:'production',expiresAt:Date.now()+900000}):reply({revision:body.revision+1});}
       return reply([]);
     });
     page.on('pageerror',e=>errors.push(e.message));
@@ -111,6 +115,22 @@ const server=http.createServer((req,res)=>{
         await page.keyboard.press('Escape');
       }
     }
+    await page.evaluate(()=>{localStorage.clear();sessionStorage.setItem('bv_guest_token_test','fixture')});
+    await page.goto(origin+'/thankyou.html?order_id=test');
+    await page.locator('.paid-book').first().waitFor();
+    assert.equal(await page.locator('.paid-book').count(),3);
+    for(const [i,name] of ['money','yourself','business'].entries()){
+      const row=page.locator('.paid-book').nth(i);
+      const download=page.waitForEvent('download');
+      await row.locator('button').click();
+      assert.equal((await download).suggestedFilename(),'master-'+name+'.pdf');
+      assert.equal(await row.locator('a').getAttribute('href'),'read.html?book=book-'+(4+i));
+    }
+    await page.locator('.paid-book a').first().click();
+    await page.locator('[data-stage] iframe').waitFor();
+    await page.goto(origin+'/my-books.html');
+    await page.locator('.shelf-volume[href*="book-4"]').waitFor();
+    assert.equal(await page.locator('.shelf-volume[href*="read.html"]').count(),3);
     assert.deepEqual(errors,[]);console.log('PASS series desktop + mobile');
   }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

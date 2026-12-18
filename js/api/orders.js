@@ -18,7 +18,16 @@
     sessionStorage.setItem('bv_after_signin',next.pathname+next.search);
     location.assign(new URL('sign in/index.html',document.baseURI));
   }
+  function guestAccess(book){
+    const id=sessionStorage.getItem('bv_pdf_order');
+    const guestToken=id && sessionStorage.getItem('bv_guest_token_'+id);
+    return guestToken ? {id,guestToken,book} : null;
+  }
   async function library(id) {
+    if(!B.AuthStore.get() && guestAccess()){
+      const {rows}=await action('guest-library',guestAccess());
+      return Promise.all(rows.filter(r=>!id||r.book_id===id).map(async r=>({...r,book:await B.Api.books.get(r.book_id)})));
+    }
     let query=B.supabase.from('bv_library').select('*,book:bv_books(*)').is('revoked_at',null);
     if(id) query=query.eq('book_id',id);
     return result(query.order('purchased_at',{ascending:false}));
@@ -28,7 +37,7 @@
       items:row.bv_order_items.map(i=>({id:i.book_id,title:i.bv_books.title})),pricing:{total:row.amount/100}};
   }
   const selection='*,bv_order_items(book_id,bv_books(title))';
-  B.Api.orders={result,action,signIn,library,
+  B.Api.orders={guestAccess,result,action,signIn,library,
     async owns(id){return B.AuthStore.get() ? (await library(id)).length>0 : false;},
     async ownedBooks(){return (await library()).map(row=>row.book);},
     async list(){

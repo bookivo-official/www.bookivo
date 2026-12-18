@@ -10,11 +10,19 @@
  }};
  B.Download = {
    async pdf(book) {
+     if(!B.AuthStore.get()){
+       const access=B.Api.orders.guestAccess(book.id);
+       if(!access)throw Error('Sign in with your checkout email.');
+       const {url}=await B.Api.orders.action('guest-library',access);
+       const file=await fetch(url,{cache:'no-store'});
+       if(!file.ok)throw Error('PDF unavailable');
+       return file.blob();
+     }
      const bucket=B.supabase.storage.from('bookivo-private-books');
      return B.Api.orders.result(bucket.download(book.slug+'/book.pdf'));
    },
    async start(book,button) {
-     if(!B.AuthStore.get()){ B.Api.orders.signIn(); return; }
+     if(!B.AuthStore.get()&&!B.Api.orders.guestAccess()){ B.Api.orders.signIn(); return; }
      const label=button.textContent;
      button.disabled=true;
      button.textContent='Preparing download…';

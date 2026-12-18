@@ -21,6 +21,12 @@ global.fetch=async(url,opt={})=>{
   }
   if(u.hostname!=='db.example.test')throw Error('Unexpected outgoing request');
   if(u.pathname.endsWith('/bv_guest_checkout'))return json(u.searchParams.get('order_id')==='eq.'+order.id && u.searchParams.get('proof')==='eq.'+require('node:crypto').createHash('sha256').update('40000000-0000-0000-0000-000000000001').digest('hex')?[{user_id:order.user_id,email:'test@example.test'}]:[]);
+  if(u.pathname.endsWith('/bv_library')){
+    assert.equal(u.searchParams.get('order_id'),'eq.'+order.id);
+    assert.equal(u.searchParams.get('revoked_at'),'is.null');
+    return json([4,5,6].map(i=>({book_id:'book-'+i})));
+  }
+  if(u.pathname.startsWith('/storage/v1/object/sign/'))return json({signedURL:u.pathname.slice(11)+'?token=test'});
   if(u.pathname.endsWith('/bv_limit'))return json(true);
   if(u.pathname.endsWith('/bv_offers'))return json(offer?[offer]:[]);
   if(u.pathname.endsWith('/bv_books'))return json([{id:'book-2',price_paise:2500},{id:'book-3',price_paise:19900}]);
@@ -69,6 +75,16 @@ const auth={Authorization:'Bearer fixture'};
   assert.equal((await body('',{...selection,email:'test@example.test',bits:10,guestToken})).status,400);
   assert.equal((await body('',{action:'status',id:'20000000-0000-0000-0000-000000000099',guestToken})).status,401);
   assert.equal((await body('',{action:'status',id:order.id,guestToken:'40000000-0000-0000-0000-000000000002'})).status,401);
+  const access={action:'guest-library',id:order.id,guestToken};
+  assert.equal((await body('',access)).status,403);
+  order.status='paid';
+  assert.equal((await body('',{...access,guestToken:crypto.randomUUID()})).status,401);
+  assert.equal((await body('',{...access,book:'book-3'})).status,403);
+  for(const [i,name] of ['money','yourself','business'].entries()){
+    const result=await (await body('',{...access,book:'book-'+(4+i)})).json();
+    assert(result.url.includes('/master-'+name+'/book.pdf'));
+  }
+  order.status='pending';
   console.log('PASS: guest order proof cannot access another order, mismatched email, Bits or invalid proof');
   const validate=async()=>await (await body('',{action:'coupon',code:'TEST',books:['book-2']})).json();
   assert.equal((await validate()).valid,true);offer.expires='2000-01-01';assert.match((await validate()).message,/expired/);delete offer.expires;
