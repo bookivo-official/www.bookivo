@@ -112,10 +112,16 @@ const FullscreenViewer = (() => {
   let isDragging = false, dragStartX = 0, dragStartY = 0;
   let onCloseCallback = null;
 
+  lightboxImg.draggable = false;
   function applyTransform(){
+    const limitX=Math.max(0,(lightboxImg.offsetWidth*scale-viewport.clientWidth)/2);
+    const limitY=Math.max(0,(lightboxImg.offsetHeight*scale-viewport.clientHeight)/2);
+    panX=Math.max(-limitX,Math.min(limitX,panX));
+    panY=Math.max(-limitY,Math.min(limitY,panY));
     lightboxImg.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
   }
   function resetTransform(){
+    isDragging=false;
     scale = 1; panX = 0; panY = 0;
     applyTransform();
   }
@@ -169,20 +175,33 @@ const FullscreenViewer = (() => {
     applyTransform();
   }, { passive: false });
 
-  // Desktop: click-drag pan when zoomed
-  lightboxImg.addEventListener('mousedown', (e) => {
-    if(scale <= 1) return;
-    isDragging = true;
-    dragStartX = e.clientX - panX;
-    dragStartY = e.clientY - panY;
+  let activePointer=null;
+  function stopPan(){
+    activePointer=null;
+    isDragging=false;
+  }
+  lightboxImg.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0||scale<=1)return;
+    e.preventDefault();
+    lightboxImg.setPointerCapture(e.pointerId);
+    activePointer=e.pointerId;
+    isDragging=true;
+    dragStartX=e.clientX-panX;
+    dragStartY=e.clientY-panY;
   });
-  window.addEventListener('mousemove', (e) => {
-    if(!isDragging) return;
-    panX = e.clientX - dragStartX;
-    panY = e.clientY - dragStartY;
+  lightboxImg.addEventListener('pointermove',e=>{
+    if(!isDragging||e.pointerId!==activePointer)return;
+    if(!(e.buttons&1)||scale<=1)return stopPan();
+    panX=e.clientX-dragStartX;
+    panY=e.clientY-dragStartY;
     applyTransform();
   });
-  window.addEventListener('mouseup', () => { isDragging = false; });
+  for(const event of ['pointerup','pointercancel','lostpointercapture']){
+    lightboxImg.addEventListener(event,e=>{if(e.pointerId===activePointer)stopPan();});
+  }
+  window.addEventListener('blur',stopPan);
+  window.addEventListener('resize',applyTransform);
+  lightboxImg.addEventListener('load',applyTransform);
 
   // Mobile: pinch-to-zoom + double-tap
   let pinchStartDist = 0, pinchStartScale = 1;

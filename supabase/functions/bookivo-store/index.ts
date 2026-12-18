@@ -52,7 +52,13 @@ async function cashfree(path: string, body?: unknown, key?: string, allowMissing
   const r = await fetch(provider() + path, {method:body ? "POST":"GET",headers:h,body:body ? JSON.stringify(body):undefined});
   if(allowMissing && r.status===404)return null;
   if(!r.ok) {
-    console.error("Cashfree request failed",r.status,r.headers.get("x-request-id"));
+    const detail=await r.json().catch(()=>null);
+    const code=String(detail?.code||"");
+    const reason=code+" "+String(detail?.message||"");
+    const field=reason.match(/order_expiry_time|expiry|order_id|customer_name|customer_email|customer_phone|customer_id|return_url|notify_url|order_amount|idempotency|time limit/i)?.[0]||"unknown";
+    console.error("Cashfree request failed",body?"create":"fetch",r.status,r.headers.get("x-request-id"),
+      /^[a-z_]{2,65}$/.test(code)?code:"unknown",field);
+    if(r.status===400 && /customer_(phone|email|name)/.test(field))throw new Problem(400,"Please check your "+field.slice(9)+" and try again.");
     if(r.status===401||r.status===403)throw new Problem(502,"Cashfree could not authenticate this payment request. Please contact BOOKIVO support.");
     throw new Problem(502,"Cashfree could not confirm this order. Retry with the same checkout.");
   }
@@ -274,7 +280,9 @@ Deno.serve(async request=>{
       if(settled.status==="paid")return response({paid:true,id:ord.id});
       throw new Problem(409,"This payment session has ended.");
     }
-    const cf=existing || await cashfree("/orders",{order_id:ord.id,order_expiry_time:new Date(expiresAt).toISOString().replace(/\.\d{3}Z$/,"Z"),order_currency:"INR",order_amount:ord.amount/100,
+    // BOOKIVO accepts resumes for 15 minutes. Allow for transit and clock skew at creation.
+    const gatewayExpiry=new Date(Date.now()+16*60_000+19_800_000).toISOString().slice(0,19)+"+05:30";
+    const cf=existing || await cashfree("/orders",{order_id:ord.id,order_expiry_time:gatewayExpiry,order_currency:"INR",order_amount:ord.amount/100,
       customer_details:{customer_id:user.id,customer_name:body.name.trim(),customer_email:user.email,customer_phone:body.phone},
       order_meta:{return_url:site+"/thankyou.html?order_id="+ord.id,notify_url:db+"/functions/v1/bookivo-store/webhook"}},ord.id);
     requireValue(cf.order_id===ord.id && cf.payment_session_id,502,"Payment session unavailable.");

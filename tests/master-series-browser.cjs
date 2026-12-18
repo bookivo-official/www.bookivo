@@ -62,10 +62,42 @@ const server=http.createServer((req,res)=>{
       await page.setViewportSize({width,height:820});
       await page.goto(origin+'/master-money/');
       await page.locator('.master-audio').waitFor();
+      if(width>500){
+        await page.locator('#zoneCenter').click();
+        const img=page.locator('#lightboxImg');
+        await img.waitFor();
+        await img.evaluate(el=>el.decode());
+        await img.hover();
+        for(let i=0;i<6;i++)await page.mouse.wheel(0,-100);
+        await page.waitForFunction(()=>document.querySelector('#lightboxImg').style.transform.includes('scale(1.'));
+        const offset=()=>img.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m41);
+        await page.mouse.move(650,400);
+        assert.equal(await offset(),0);
+        await page.mouse.down();
+        await page.mouse.move(1350,410,{steps:5});
+        const moved=await offset();
+        assert(moved>0);
+        assert(await img.evaluate(el=>el.getBoundingClientRect().left<=el.parentElement.getBoundingClientRect().left+1));
+        await page.mouse.up();
+        await page.mouse.move(300,400);
+        assert.equal(await offset(),moved);
+        await page.keyboard.press('Escape');
+      }
+      assert.equal(await page.locator('.ms-banner').evaluate(el=>getComputedStyle(el).borderTopWidth),'3px');
       await page.locator('.ms-banner').scrollIntoViewIfNeeded();
       if(process.env.QA_DIR)await page.locator('.ms-banner').screenshot({path:path.join(process.env.QA_DIR,'banner'+width+'.png')});
       await page.locator('.ms-banner').click();
       await page.locator('#msBuy').waitFor();
+      await page.locator('.chat-fab').waitFor({state:'attached'});
+      assert.equal(await page.locator('.floating-actions').evaluate(el=>getComputedStyle(el).position),'fixed');
+      for(const selector of ['.contact-fab','.chat-fab'])assert(await page.locator(selector).isVisible());
+      assert.equal(await page.locator('#menuDrawer a[href="books.html"] + a').first().getAttribute('href'),'my-books.html');
+      const headerSize=()=>page.locator('#siteHeader').evaluate(el=>[el.offsetHeight,el.querySelector('.brand img').offsetWidth]);
+      const size=await headerSize();
+      await page.evaluate(()=>scrollTo({top:45,behavior:'instant'}));
+      await page.waitForFunction(()=>document.querySelector('#siteHeader').classList.contains('is-compact'));
+      assert.deepEqual(await headerSize(),size);
+      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
       if(process.env.QA_DIR)await page.screenshot({path:path.join(process.env.QA_DIR,'ms'+width+'.png'),fullPage:width<500});
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       for(let mask=0;mask<8;mask++){

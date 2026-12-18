@@ -19,8 +19,6 @@
       <p class="ms-note">Read online or download your PDFs from My Shelf after payment. Audio summaries are coming soon and won’t be charged today.</p></section>
       <aside class="ms-bill"><h2>Order summary</h2><div aria-live="polite" id="msTotals"></div>
       <button class="btn btn-primary" id="msBuy"></button><small>Secure checkout with Cashfree</small></aside></div>`;
-    const help=document.querySelector('.floating-actions');
-    if(help) root.append(help);
     const inputs=[...root.querySelectorAll('.ms-line input')],buy=root.querySelector('#msBuy'),totals=root.querySelector('#msTotals');
     let discount=true;
     const selection=()=>books.filter((_,i)=>inputs[i].checked);

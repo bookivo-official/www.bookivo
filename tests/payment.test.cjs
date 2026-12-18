@@ -4,12 +4,18 @@ const order={created_at:new Date().toISOString(),id:'20000000-0000-0000-0000-000
 const secret='local-test-fixture';
 const env={SUPABASE_URL:'https://db.example.test',SUPABASE_SERVICE_ROLE_KEY:'fixture',SUPABASE_ANON_KEY:'public-fixture',CASHFREE_ENVIRONMENT:'sandbox',CASHFREE_APP_ID:'fixture',CASHFREE_SECRET_KEY:secret,BOOKIVO_SITE_URL:'https://book.example.test',BOOKIVO_SANDBOX_TESTERS:order.user_id};
 let offer={code:'TEST',enabled:true,percent:10,minimum:0,book_ids:['book-2']};let calledHost;
-let handler,state='ACTIVE',amount=25,success=true,settles=0;const seen=new Set();
+let handler,state='ACTIVE',amount=25,success=true,settles=0,creating=false,created=false;const seen=new Set();
 global.Deno={env:{get:key=>env[key]},serve:fn=>{handler=fn;}};
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status});
 global.fetch=async(url,opt={})=>{
   const u=new URL(url);
   if(['sandbox.cashfree.com','api.cashfree.com'].includes(u.hostname)){calledHost=u.hostname;
+    if(creating){
+      if(opt.method==='GET')return json({},404);
+      const expiry=Date.parse(JSON.parse(opt.body).order_expiry_time)-Date.now();
+      assert(expiry>900000 && expiry<=960000);
+      created=true;
+    }
     if(u.pathname.endsWith('/payments'))return json(success?[{order_id:order.id,payment_status:'SUCCESS',payment_amount:amount,payment_currency:'INR'}]:[]);
     return json({order_id:order.id,order_status:state,order_currency:'INR',order_amount:amount,customer_details:{customer_id:order.user_id},payment_session_id:'local-session'});
   }
@@ -38,6 +44,11 @@ const auth={Authorization:'Bearer fixture'};
   await import('../supabase/functions/bookivo-store/index.ts');
   assert.equal((await body('',{action:'status',id:order.id})).status,401);
   const selection={action:'checkout',id:order.id,books:['book-2'],name:'Tester',phone:'9000000000',bits:0,coupon:'',expectedAmount:2500};
+  creating=true;
+  const fresh=await (await body('',selection,auth)).json();
+  assert(created);
+  assert.equal(fresh.expiresAt,Date.parse(order.created_at)+900000);
+  creating=false;
   assert.equal((await (await body('',selection,auth)).json()).session,'local-session');
   env.BOOKIVO_SANDBOX_TESTERS='';assert.equal((await body('',selection,auth)).status,403);env.BOOKIVO_SANDBOX_TESTERS=order.user_id;
   assert.equal((await (await body('',{action:'status',id:order.id},auth)).json()).status,'pending');
