@@ -65,6 +65,11 @@
    },
    async pdf(book) {
      if(this.serverOnly(book))throw Error('Online reader only');
+     if(book.id==='book-4'){
+       const file=await fetch(new URL('master-money/book.pdf',document.baseURI));
+       if(!file.ok)throw Error('Free PDF unavailable');
+       return file.blob();
+     }
      if(!B.AuthStore.get()){
        const access=B.Api.orders.guestAccess(book.id);
        if(!access)throw Error('Sign in with your checkout email.');
@@ -74,7 +79,9 @@
        return file.blob();
      }
      const bucket=B.supabase.storage.from('bookivo-private-books');
-     return B.Api.orders.result(bucket.download(book.slug+'/book.pdf'));
+     const [entry]=await B.Api.orders.library(book.id);
+     if(!entry?.book?.storage_prefix)throw Error('This book is not on your shelf.');
+     return B.Api.orders.result(bucket.download(entry.book.storage_prefix+'/book.pdf'));
    },
    async start(book,button,source) {
      if(this.serverOnly(book))return this.warning();

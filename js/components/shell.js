@@ -29,13 +29,13 @@
 
   function seriesBanner(){
     if(document.body.dataset.page==='master-series')return '';
-    const covers=['yourself','money','business'].map(name=>`<img loading="lazy" decoding="async" src="images/editions/${name}.png" alt="Master ${name}">`).join('');
+    const covers=['yourself','communication','business'].map(name=>`<img loading="lazy" decoding="async" src="images/editions/${name}.png" alt="Master ${name}">`).join('');
     return `<a class="ms-banner" href="master-series.html">
       <div class="ms-stack">${covers}</div>
-      <div class="ms-copy"><small>BOOKIVO COLLECTION &nbsp; / &nbsp; 03 EBOOKS</small>
-      <h2>Master Series</h2><p>Build better habits, plan your money and test a business idea.</p>
-      <ul>${['Premium PDF editions','Lifetime access','Practical worksheets','30-day action plan','Progress tracker','3 free Hindi audio summaries (coming soon)'].map(x=>'<li>'+x+'</li>').join('')}</ul>
-      <div class="ms-deal"><b>Get all 3 for ₹149 &nbsp; →</b><span><s>₹257</s> &nbsp; Save ₹108 (42%)</span></div></div>
+      <div class="ms-copy"><small>BOOKIVO COLLECTION &nbsp; / &nbsp; 07 EBOOKS</small>
+      <h2>Master Series</h2><p>Pick any three for ₹499 or less. Get all seven with online trackers.</p>
+      <ul>${['Premium PDF editions','Lifetime access','Practical worksheets','30-day action plan','Progress tracker','7 included video summaries (coming soon)'].map(x=>'<li>'+x+'</li>').join('')}</ul>
+      <div class="ms-deal"><b>Get all 7 for ₹699 &nbsp; →</b><span><s>₹1,493</s> &nbsp; Save ₹794 (53%)</span></div></div>
     </a>`;
   }
   function footer(content) {
@@ -134,3 +134,41 @@
 
   w.Bookivo.Shell = { init, logoHTML, refresh: syncHeader };
 })(window);
+
+(function(B){
+  B.requireLogin=function(claim=false,next=location.pathname+location.search){
+    if(document.querySelector('#guestGate'))return;
+    const dialog=document.createElement('dialog');
+    dialog.id='guestGate';
+    dialog.setAttribute('aria-labelledby','guestTitle');
+    dialog.innerHTML=`<button aria-label="Close" class="gate-close">×</button>
+      <svg viewBox="0 0 24 24" width="62" height="62" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 4h10v16H10M3 12h12m-5-5 5 5-5 5"/></svg>
+      <h2 id="guestTitle">Sign in</h2><p>You’re not signed in yet. Log in or create an account to ${claim?'claim Master Money for free':'access this page'}.</p>
+      <div><a class="btn btn-primary" href="login.html">Log in</a><a class="btn btn-secondary" href="signup.html">Sign up</a></div>`;
+    document.body.append(dialog);
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    dialog.onclose=()=>dialog.remove();
+    dialog.querySelectorAll('a').forEach(a=>a.onclick=()=>sessionStorage.setItem('bv_after_signin',next));
+    dialog.showModal();
+  };
+  B.claimMoney=async function(button){
+    if(!B.AuthStore.get())return B.requireLogin(true,new URL('master-money/',document.baseURI).pathname);
+    button.disabled=true;
+    try{
+      await B.Api.orders.result(B.supabase.rpc('bv_claim_money'));
+      location.assign(new URL('my-books.html',document.baseURI));
+    }catch{B.Toast.show('Could not add Master Money. Please sign in again and retry.','error');}
+    finally{button.disabled=false;}
+  };
+  document.addEventListener('click',e=>{
+    const claim=e.target.closest('[data-claim-money]');
+    if(claim){e.preventDefault();e.stopImmediatePropagation();B.claimMoney(claim);return;}
+    const a=e.target.closest('a[href]');
+    if(!a||a.closest('#guestGate')||B.AuthStore.get()||a.origin!==location.origin)return;
+    const path=a.pathname.split('/').pop();
+    if(!['account.html','orders.html','tickets.html','my-books.html','pages.html','login.html'].includes(path))return;
+    if(path==='my-books.html'&&B.Api.orders.guestAccess())return;
+    e.preventDefault();e.stopImmediatePropagation();
+    B.requireLogin(false,path==='login.html'?location.pathname:a.pathname+a.search);
+  },true);
+})(window.Bookivo);

@@ -192,9 +192,8 @@ Deno.serve(async request=>{
       if(code==="PARTNER_PATTERN"||!/^[A-Z0-9_-]{1,32}$/.test(code))return invalid("You entered the wrong coupon code.");
       requireValue(Array.isArray(body.books)&&body.books.length>0&&body.books.length<=20&&body.books.every((id:unknown)=>typeof id==="string"&&/^[a-z0-9-]{1,80}$/.test(id)),400,"Select an ebook first.");
       if(code==="MASTER_SERIES"){
-        if([...body.books].sort().join(",")!=="book-4,book-5,book-6")return invalid("Select all three Master ebooks together for this offer.");
-        const series=await database("bv_books?active=eq.true&id=in.(book-4,book-5,book-6)&select=id,price_paise&order=id.asc");
-        if(series.map((b:any)=>b.price_paise).join(",")!=="5900,9900,9900")return invalid("The Master Series offer is unavailable.");
+        const allowed=['book-5','book-6','book-8','book-9','book-10','book-11','book-12'];
+        if(![3,7].includes(body.books.length)||new Set(body.books).size!==body.books.length||!body.books.every((id:string)=>allowed.includes(id)))return invalid("Choose three or seven Master ebooks.");
         return response({valid:true,message:"Master Series applied.",offer:{code,auto:false,listed:false,show_product:false,book_ids:body.books}});
       }
       let [offer]=await database("bv_offers?code=eq."+encodeURIComponent(code));
@@ -231,7 +230,8 @@ Deno.serve(async request=>{
       const ord=await readOrder(body.id,user.id);
       requireValue(ord.status==="paid",403,"Payment has not been confirmed.");
       const rows=await database("bv_library?user_id=eq."+user.id+"&order_id=eq."+ord.id+"&revoked_at=is.null&select=book_id,last_page,reading_status,purchased_at");
-      const files:Record<string,string>={"book-3":"ai-toolkit","book-4":"master-money","book-5":"master-yourself","book-6":"master-business"};
+      const pdfBooks=await database("bv_books?id=in.(book-3,book-4,book-5,book-6,book-8,book-9,book-10,book-11,book-12)&select=id,storage_prefix");
+      const files=Object.fromEntries(pdfBooks.map((b:any)=>[b.id,b.storage_prefix]));
       const eligible=rows.filter((r:any)=>Object.hasOwn(files,r.book_id));
       if(!body.book)return response({rows:eligible});
       requireValue(eligible.some((r:any)=>r.book_id===body.book),403,"This ebook is not in this purchase.");

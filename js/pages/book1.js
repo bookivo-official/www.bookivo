@@ -64,7 +64,16 @@
     w.BookivoProduct=book;
     await loadBookPageScript(book.pdf?'BOOK-2':bookFolder);
     if(B.Pricing.seriesIds.includes(book.id)){
-      page.querySelector('.purchase-row').insertAdjacentHTML('afterend','<a class="master-audio" href="master-series.html">30-minute Hindi audio summary · ₹19 when released<br><strong>Coming soon · Included free with the full Master Series →</strong></a>');
+      page.querySelector('.purchase-row').insertAdjacentHTML('afterend','<a class="master-audio" href="master-series.html">30-minute Hindi audio summary · ₹19 when released<br><strong>Coming soon · See the seven-book offer →</strong></a>');
+    }
+    if(book.id==='book-4'){
+      page.querySelector('[data-book-price]').textContent='Free';
+      page.querySelector('#addToCartBtn').remove();
+      page.querySelectorAll('#buyNowBtn,#mpbBuyBtn').forEach(btn=>{
+        btn.textContent=canReview?'Open My Shelf':'Get this book for free';
+        btn.dataset.claimMoney='';
+      });
+      return;
     }
     B.ProductOffer.bind(book,page.querySelector('.purchase-row'),page.querySelector('[data-book-price]'));
   }

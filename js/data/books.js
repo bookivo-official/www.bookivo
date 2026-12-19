@@ -50,7 +50,7 @@
       "finance",
       "money"
     ],
-    "price": 59,
+    "price": 0,
     "mrp": 99,
     "pages": 39,
     "format": "PDF",
@@ -80,7 +80,7 @@
       },
       {
         "q": "Can I use a coupon?",
-        "a": "The ₹59 launch price already includes ₹40 off the regular ₹99 price. Coupons do not apply to this book."
+        "a": "Sign in and claim your free copy. No payment or coupon is needed."
       },
       {
         "q": "How do I read it?",
@@ -107,8 +107,8 @@
       "focus",
       "habits"
     ],
-    "price": 99,
-    "mrp": 149,
+    "price": 149,
+    "mrp": 249,
     "pages": 60,
     "format": "PDF",
     "language": "English",
@@ -164,8 +164,8 @@
       "startup",
       "MVP"
     ],
-    "price": 99,
-    "mrp": 149,
+    "price": 149,
+    "mrp": 249,
     "pages": 65,
     "format": "PDF",
     "language": "English",
@@ -212,5 +212,211 @@
   cookbook.folder = 'BOOK-1';
 
   w.Bookivo.Data = w.Bookivo.Data || {};
-  w.Bookivo.Data.books = [cookbook, collection, portraitBook, toolkitBook, moneyBook, yourselfBook, businessBook];
+  w.Bookivo.Data.books = [cookbook, collection, portraitBook, toolkitBook, moneyBook, yourselfBook, businessBook, ...[
+  {
+    "id": "book-8",
+    "slug": "master-communication",
+    "url": "master-communication/",
+    "title": "Master Communication",
+    "subtitle": "Start a difficult conversation, listen before responding and make a clear request.",
+    "description": "Start a difficult conversation, listen before responding and make a clear request.",
+    "price": 199,
+    "mrp": 299,
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "pages": 85,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-20",
+    "cover": "images/editions/communication.png",
+    "gallery": [
+      "master-communication/hero.jpg",
+      "master-communication/contents.jpg",
+      "master-communication/learn.jpg",
+      "master-communication/chapter.jpg"
+    ],
+    "tags": [
+      "Start a difficult conversation",
+      "Listen before responding",
+      "Make a clear request"
+    ],
+    "learn": [
+      "Start a difficult conversation",
+      "Listen before responding",
+      "Make a clear request"
+    ],
+    "chapters": [],
+    "faq": [],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  },
+  {
+    "id": "book-9",
+    "slug": "master-psychology",
+    "url": "master-psychology/",
+    "title": "Master Psychology",
+    "subtitle": "Notice patterns in your decisions, recognise thinking traps and question first impressions.",
+    "description": "Notice patterns in your decisions, recognise thinking traps and question first impressions.",
+    "price": 249,
+    "mrp": 349,
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "pages": 69,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-20",
+    "cover": "images/editions/psychology.png",
+    "gallery": [
+      "master-psychology/hero.jpg",
+      "master-psychology/contents.jpg",
+      "master-psychology/learn.jpg",
+      "master-psychology/chapter.jpg"
+    ],
+    "tags": [
+      "Notice patterns in your decisions",
+      "Recognise thinking traps",
+      "Question first impressions"
+    ],
+    "learn": [
+      "Notice patterns in your decisions",
+      "Recognise thinking traps",
+      "Question first impressions"
+    ],
+    "chapters": [],
+    "faq": [],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  },
+  {
+    "id": "book-10",
+    "slug": "master-learning",
+    "url": "master-learning/",
+    "title": "Master Learning",
+    "subtitle": "Plan a study session, practise recall and space out revision.",
+    "description": "Plan a study session, practise recall and space out revision.",
+    "price": 199,
+    "mrp": 299,
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "pages": 68,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-20",
+    "cover": "images/editions/learning.png",
+    "gallery": [
+      "master-learning/hero.jpg",
+      "master-learning/contents.jpg",
+      "master-learning/learn.jpg",
+      "master-learning/chapter.jpg"
+    ],
+    "tags": [
+      "Plan a study session",
+      "Practise recall",
+      "Space out revision"
+    ],
+    "learn": [
+      "Plan a study session",
+      "Practise recall",
+      "Space out revision"
+    ],
+    "chapters": [],
+    "faq": [],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  },
+  {
+    "id": "book-11",
+    "slug": "master-marketing-and-sales",
+    "url": "master-marketing-and-sales/",
+    "title": "Master Marketing and Sales",
+    "subtitle": "Identify a customer need, shape a clear offer and follow up after a pitch.",
+    "description": "Identify a customer need, shape a clear offer and follow up after a pitch.",
+    "price": 299,
+    "mrp": 399,
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "pages": 80,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-20",
+    "cover": "images/editions/marketing-and-sales.png",
+    "gallery": [
+      "master-marketing-and-sales/hero.jpg",
+      "master-marketing-and-sales/contents.jpg",
+      "master-marketing-and-sales/learn.jpg",
+      "master-marketing-and-sales/chapter.jpg"
+    ],
+    "tags": [
+      "Identify a customer need",
+      "Shape a clear offer",
+      "Follow up after a pitch"
+    ],
+    "learn": [
+      "Identify a customer need",
+      "Shape a clear offer",
+      "Follow up after a pitch"
+    ],
+    "chapters": [],
+    "faq": [],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  },
+  {
+    "id": "book-12",
+    "slug": "master-ai",
+    "url": "master-ai/",
+    "title": "Master AI",
+    "subtitle": "Write better instructions, check AI answers and build repeatable workflows.",
+    "description": "Write better instructions, check AI answers and build repeatable workflows.",
+    "price": 249,
+    "mrp": 349,
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "pages": 103,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-20",
+    "cover": "images/editions/ai.png",
+    "gallery": [
+      "master-ai/hero.jpg",
+      "master-ai/contents.jpg",
+      "master-ai/learn.jpg",
+      "master-ai/chapter.jpg"
+    ],
+    "tags": [
+      "Write better instructions",
+      "Check AI answers",
+      "Build repeatable workflows"
+    ],
+    "learn": [
+      "Write better instructions",
+      "Check AI answers",
+      "Build repeatable workflows"
+    ],
+    "chapters": [],
+    "faq": [],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  }
+]];
 })(window);

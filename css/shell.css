@@ -384,3 +384,21 @@ body[data-page="master-series"].modal-open .floating-actions{visibility:hidden}
  .ms-bill{position:static;padding:20px}
 }
 .toast.is-visible:has(button){pointer-events:auto;z-index:10000}.toast button{background:white;color:#b91c1c;border:0;border-radius:20px;font-weight:700;padding:8px 12px;cursor:pointer}
+
+#guestGate{position:fixed;inset:0;margin:auto;width:min(390px,92vw);padding:32px 24px;border:0;border-radius:23px;text-align:center;color:#10244c;box-shadow:0 24px 80px #06215445}
+#guestGate::backdrop{background:#05163599}
+#guestGate svg{border-radius:50%;padding:15px;background:#e6f2ff;color:#124cc6}
+#guestGate h2{font-size:34px;margin:10px 0}
+#guestGate p{line-height:1.5;margin:0 0 22px}
+#guestGate div{display:flex;gap:12px}
+#guestGate a{flex:1}
+.gate-close{position:absolute;right:12px;top:10px;width:40px;height:40px;background:none;border:none;font-size:28px;cursor:pointer}
+.bundle-info,.bundle-alert{border-radius:16px;padding:22px;background:#edf5ff;margin:18px auto;max-width:1180px}
+.bundle-info a{color:#174ab6;text-decoration:underline}
+.bundle-alert{background:#ffe9e9;color:#912525;margin-bottom:110px}
+@media(max-width:760px){
+body[data-page] .mobile-help{display:none!important}
+body[data-page] .floating-actions :is(.chat-fab,.contact-fab){display:inline-flex!important;padding:0 10px!important;min-height:44px!important;font-size:12px!important;gap:6px!important}
+body[data-page="book1"] .floating-actions{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+body.modal-open .floating-actions{visibility:hidden}
+}

@@ -125,9 +125,9 @@
     return { year: part('year'), month: part('month'), day: part('day') };
   }
   function is19thIST(date) { return getISTDate(date).day === 19; }
-  const seriesIds=['book-4','book-5','book-6'];
+  const seriesIds=['book-5','book-6','book-8','book-9','book-10','book-11','book-12'];
   function fullSeries(items){
-    return items.length===3 && seriesIds.every((id,i)=>items.some(b=>b.id===id && b.price===[59,99,99][i]));
+    return [3,7].includes(items.length) && new Set(items.map(b=>b.id)).size===items.length && items.every(b=>seriesIds.includes(b.id));
   }
   function calculateOrder(input) {
     const items = Array.isArray(input.items) ? input.items : [];
@@ -139,16 +139,18 @@
     let label = '';
     let requestedPages = 0;
     const code = String(input.couponCode || '').trim().toUpperCase();
-    if(mode==='coupon' && code==='MASTER_SERIES'){
-      const valid=fullSeries(items);
-      if(!valid) warnings.push('Select all three Master ebooks together for this offer.');
-      const lines=items.map(item=>{
-        const discount=valid && item.id!=='book-4'?54:0;
-        return {...item,discount,total:item.price-discount};
+    if(fullSeries(items)){
+      const total=Math.min(subtotal,items.length===7?699:499);
+      let sum=0,allocated=0;
+      const lines=[...items].sort((a,b)=>a.id<b.id?-1:1).map(item=>{
+        sum+=item.price;
+        const next=Math.round(sum*total/subtotal),due=next-allocated;
+        allocated=next;
+        return {...item,discount:item.price-due,total:due};
       });
-      const discountTotal=valid?108:0;
-      return whole({lines,subtotal,total:subtotal-discountTotal,discountTotal,appliedLabel:valid?code:'',pagesUsed:0,warnings});
+      return {lines,subtotal,total,discountTotal:subtotal-total,appliedLabel:'MASTER_SERIES',pagesUsed:0,warnings,rounding:0};
     }
+    if(code==='MASTER_SERIES')warnings.push('Choose three or seven Master ebooks.');
     const offers=typeof window!=='undefined' ? window.bookivoSettings?.offers : input.offers;
     if(mode==='coupon' && offers && code){
       const offer=offers.find(o=>o.code===code && code!=='PARTNER_PATTERN') || (/^BOOKIVO\d{3,}$/.test(code) && offers.find(o=>o.code==='PARTNER_PATTERN'));
@@ -287,7 +289,7 @@
       "finance",
       "money"
     ],
-    "price": 59,
+    "price": 0,
     "mrp": 99,
     "pages": 39,
     "format": "PDF",
@@ -317,7 +319,7 @@
       },
       {
         "q": "Can I use a coupon?",
-        "a": "The ₹59 launch price already includes ₹40 off the regular ₹99 price. Coupons do not apply to this book."
+        "a": "Sign in and claim your free copy. No payment or coupon is needed."
       },
       {
         "q": "How do I read it?",
@@ -344,8 +346,8 @@
       "focus",
       "habits"
     ],
-    "price": 99,
-    "mrp": 149,
+    "price": 149,
+    "mrp": 249,
     "pages": 60,
     "format": "PDF",
     "language": "English",
@@ -401,8 +403,8 @@
       "startup",
       "MVP"
     ],
-    "price": 99,
-    "mrp": 149,
+    "price": 149,
+    "mrp": 249,
     "pages": 65,
     "format": "PDF",
     "language": "English",
@@ -449,7 +451,213 @@
   cookbook.folder = 'BOOK-1';
 
   w.Bookivo.Data = w.Bookivo.Data || {};
-  w.Bookivo.Data.books = [cookbook, collection, portraitBook, toolkitBook, moneyBook, yourselfBook, businessBook];
+  w.Bookivo.Data.books = [cookbook, collection, portraitBook, toolkitBook, moneyBook, yourselfBook, businessBook, ...[
+  {
+    "id": "book-8",
+    "slug": "master-communication",
+    "url": "master-communication/",
+    "title": "Master Communication",
+    "subtitle": "Start a difficult conversation, listen before responding and make a clear request.",
+    "description": "Start a difficult conversation, listen before responding and make a clear request.",
+    "price": 199,
+    "mrp": 299,
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "pages": 85,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-20",
+    "cover": "images/editions/communication.png",
+    "gallery": [
+      "master-communication/hero.jpg",
+      "master-communication/contents.jpg",
+      "master-communication/learn.jpg",
+      "master-communication/chapter.jpg"
+    ],
+    "tags": [
+      "Start a difficult conversation",
+      "Listen before responding",
+      "Make a clear request"
+    ],
+    "learn": [
+      "Start a difficult conversation",
+      "Listen before responding",
+      "Make a clear request"
+    ],
+    "chapters": [],
+    "faq": [],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  },
+  {
+    "id": "book-9",
+    "slug": "master-psychology",
+    "url": "master-psychology/",
+    "title": "Master Psychology",
+    "subtitle": "Notice patterns in your decisions, recognise thinking traps and question first impressions.",
+    "description": "Notice patterns in your decisions, recognise thinking traps and question first impressions.",
+    "price": 249,
+    "mrp": 349,
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "pages": 69,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-20",
+    "cover": "images/editions/psychology.png",
+    "gallery": [
+      "master-psychology/hero.jpg",
+      "master-psychology/contents.jpg",
+      "master-psychology/learn.jpg",
+      "master-psychology/chapter.jpg"
+    ],
+    "tags": [
+      "Notice patterns in your decisions",
+      "Recognise thinking traps",
+      "Question first impressions"
+    ],
+    "learn": [
+      "Notice patterns in your decisions",
+      "Recognise thinking traps",
+      "Question first impressions"
+    ],
+    "chapters": [],
+    "faq": [],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  },
+  {
+    "id": "book-10",
+    "slug": "master-learning",
+    "url": "master-learning/",
+    "title": "Master Learning",
+    "subtitle": "Plan a study session, practise recall and space out revision.",
+    "description": "Plan a study session, practise recall and space out revision.",
+    "price": 199,
+    "mrp": 299,
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "pages": 68,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-20",
+    "cover": "images/editions/learning.png",
+    "gallery": [
+      "master-learning/hero.jpg",
+      "master-learning/contents.jpg",
+      "master-learning/learn.jpg",
+      "master-learning/chapter.jpg"
+    ],
+    "tags": [
+      "Plan a study session",
+      "Practise recall",
+      "Space out revision"
+    ],
+    "learn": [
+      "Plan a study session",
+      "Practise recall",
+      "Space out revision"
+    ],
+    "chapters": [],
+    "faq": [],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  },
+  {
+    "id": "book-11",
+    "slug": "master-marketing-and-sales",
+    "url": "master-marketing-and-sales/",
+    "title": "Master Marketing and Sales",
+    "subtitle": "Identify a customer need, shape a clear offer and follow up after a pitch.",
+    "description": "Identify a customer need, shape a clear offer and follow up after a pitch.",
+    "price": 299,
+    "mrp": 399,
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "pages": 80,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-20",
+    "cover": "images/editions/marketing-and-sales.png",
+    "gallery": [
+      "master-marketing-and-sales/hero.jpg",
+      "master-marketing-and-sales/contents.jpg",
+      "master-marketing-and-sales/learn.jpg",
+      "master-marketing-and-sales/chapter.jpg"
+    ],
+    "tags": [
+      "Identify a customer need",
+      "Shape a clear offer",
+      "Follow up after a pitch"
+    ],
+    "learn": [
+      "Identify a customer need",
+      "Shape a clear offer",
+      "Follow up after a pitch"
+    ],
+    "chapters": [],
+    "faq": [],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  },
+  {
+    "id": "book-12",
+    "slug": "master-ai",
+    "url": "master-ai/",
+    "title": "Master AI",
+    "subtitle": "Write better instructions, check AI answers and build repeatable workflows.",
+    "description": "Write better instructions, check AI answers and build repeatable workflows.",
+    "price": 249,
+    "mrp": 349,
+    "author": "the_samsonpaul",
+    "category": "Self Growth",
+    "pages": 103,
+    "format": "PDF",
+    "language": "English",
+    "badges": [
+      "new"
+    ],
+    "releasedAt": "2026-12-20",
+    "cover": "images/editions/ai.png",
+    "gallery": [
+      "master-ai/hero.jpg",
+      "master-ai/contents.jpg",
+      "master-ai/learn.jpg",
+      "master-ai/chapter.jpg"
+    ],
+    "tags": [
+      "Write better instructions",
+      "Check AI answers",
+      "Build repeatable workflows"
+    ],
+    "learn": [
+      "Write better instructions",
+      "Check AI answers",
+      "Build repeatable workflows"
+    ],
+    "chapters": [],
+    "faq": [],
+    "preview": [],
+    "isReal": true,
+    "pdf": true
+  }
+]];
 })(window);
 ;
 // js/data/coupons.js
@@ -692,9 +900,9 @@
 'use strict';
 (function (w) {
   w.Bookivo.Api.cart = {
-    async get() { return w.Bookivo.CartStore.getItems(); },
-    async add(id) { w.Bookivo.CartStore.add(id); return w.Bookivo.CartStore.getItems(); },
-    async remove(id) { w.Bookivo.CartStore.remove(id); return w.Bookivo.CartStore.getItems(); },
+    async get() { return w.Bookivo.CartStore.getItems().filter(id=>id!=='book-4'); },
+    async add(id) { if(id==='book-4')return; w.Bookivo.CartStore.add(id); return w.Bookivo.CartStore.getItems().filter(id=>id!=='book-4'); },
+    async remove(id) { w.Bookivo.CartStore.remove(id); return w.Bookivo.CartStore.getItems().filter(id=>id!=='book-4'); },
     async clear() { w.Bookivo.CartStore.clear(); return []; }
   };
 })(window);
@@ -718,7 +926,7 @@
   function signIn() {
     const next=new URL(location.href);
     sessionStorage.setItem('bv_after_signin',next.pathname+next.search);
-    location.assign(new URL('sign in/index.html',document.baseURI));
+    B.requireLogin();
   }
   function guestAccess(book){
     const id=sessionStorage.getItem('bv_pdf_order');
@@ -1062,7 +1270,7 @@
 (function (w) {
   const D=w.Bookivo.Dom, F=w.Bookivo.Format;
   function cover(book, priority=false) { if(book.cover)return `<img class="${/editions\/|cookbook-cover|portrait-cover/.test(book.cover)?'':'future-volume'}" src="${D.escapeHTML(book.cover)}" alt="Cover of ${D.escapeHTML(book.title)}" loading="${priority?'eager':'lazy'}" fetchpriority="${priority?'high':'auto'}"  decoding="async">`; const c=book.category==='Financials'?'#17306e':book.category==='Self Care'?'#1a9be6':'#2f6bea'; return `<div class="generated-cover" style="--cover:${c}"><span>BOOKIVO</span><strong>${D.escapeHTML(book.title)}</strong><small>${D.escapeHTML(book.category)}</small></div>`; }
-  function html(book) { const rating=book.ratingSummary||{average:0,count:0};const inCart=w.Bookivo.CartStore.has(book.id);const detailUrl=book.url || `book.html?slug=${encodeURIComponent(book.slug)}`;const badges=(book.badges||[]).map(b=>`<span class="badge">${D.escapeHTML(b==='new'?'New':'Bestseller')}</span>`).join('');const book1=book.id==='cookbook';const showMrp=book1||(book.mrp>book.price);return `<article class="book-card"><a class="book-card__cover" href="${detailUrl}">${cover(book)}${badges?`<span class="book-badges">${badges}</span>`:''}</a><div class="book-card__body"><a class="book-card__title" href="${detailUrl}">${D.escapeHTML(book.title)}</a><p class="book-card__author">by ${D.escapeHTML(book.author)}</p><div class="book-card__rating">${w.Bookivo.Rating.html(rating.average)} <span>${rating.count?`(${rating.count})`:'New'}</span></div><div class="book-card__price"><strong>${F.rupees(book.price)}</strong>${showMrp?`<del>${F.rupees(book.mrp)}</del><em class="${book1?'book1-offer':''}">${book1?'50% OFF':`${F.discount(book.price,book.mrp)}% off`}</em>`:''}</div>${document.body.dataset.page==='home'?'':`<button class="icon-button add-book" type="button" data-add-book="${D.escapeHTML(book.id)}" aria-label="${inCart?'In cart':'Add to cart'}: ${D.escapeHTML(book.title)}">${inCart?'In cart ✓':'＋ Add to cart'}</button>`}</div></article>`; }
+  function html(book) { const rating=book.ratingSummary||{average:0,count:0};const inCart=w.Bookivo.CartStore.has(book.id);const detailUrl=book.url || `book.html?slug=${encodeURIComponent(book.slug)}`;const badges=(book.badges||[]).map(b=>`<span class="badge">${D.escapeHTML(b==='new'?'New':'Bestseller')}</span>`).join('');const book1=book.id==='cookbook';const showMrp=book1||(book.mrp>book.price);return `<article class="book-card"><a class="book-card__cover" href="${detailUrl}">${cover(book)}${badges?`<span class="book-badges">${badges}</span>`:''}</a><div class="book-card__body"><a class="book-card__title" href="${detailUrl}">${D.escapeHTML(book.title)}</a><p class="book-card__author">by ${D.escapeHTML(book.author)}</p><div class="book-card__rating">${w.Bookivo.Rating.html(rating.average)} <span>${rating.count?`(${rating.count})`:'New'}</span></div><div class="book-card__price"><strong>${book.id==='book-4'?'Free':F.rupees(book.price)}</strong>${showMrp?`<del>${F.rupees(book.mrp)}</del><em class="${book1?'book1-offer':''}">${book1?'50% OFF':`${F.discount(book.price,book.mrp)}% off`}</em>`:''}</div>${document.body.dataset.page==='home'?'':book.id==='book-4'?'<button class="btn btn-primary" data-claim-money>Get this book for free</button>':`<button class="icon-button add-book" type="button" data-add-book="${D.escapeHTML(book.id)}" aria-label="${inCart?'In cart':'Add to cart'}: ${D.escapeHTML(book.title)}">${inCart?'In cart ✓':'＋ Add to cart'}</button>`}</div></article>`; }
   function skeleton(){return w.Bookivo.Skeleton.book();}
   function renderGrid(books){return (books||[]).map(html).join('');}
   w.Bookivo.BookCard={html,skeleton,renderGrid,cover};
@@ -1300,6 +1508,11 @@
    },
    async pdf(book) {
      if(this.serverOnly(book))throw Error('Online reader only');
+     if(book.id==='book-4'){
+       const file=await fetch(new URL('master-money/book.pdf',document.baseURI));
+       if(!file.ok)throw Error('Free PDF unavailable');
+       return file.blob();
+     }
      if(!B.AuthStore.get()){
        const access=B.Api.orders.guestAccess(book.id);
        if(!access)throw Error('Sign in with your checkout email.');
@@ -1309,7 +1522,9 @@
        return file.blob();
      }
      const bucket=B.supabase.storage.from('bookivo-private-books');
-     return B.Api.orders.result(bucket.download(book.slug+'/book.pdf'));
+     const [entry]=await B.Api.orders.library(book.id);
+     if(!entry?.book?.storage_prefix)throw Error('This book is not on your shelf.');
+     return B.Api.orders.result(bucket.download(entry.book.storage_prefix+'/book.pdf'));
    },
    async start(book,button,source) {
      if(this.serverOnly(book))return this.warning();
@@ -1382,13 +1597,13 @@
 
   function seriesBanner(){
     if(document.body.dataset.page==='master-series')return '';
-    const covers=['yourself','money','business'].map(name=>`<img loading="lazy" decoding="async" src="images/editions/${name}.png" alt="Master ${name}">`).join('');
+    const covers=['yourself','communication','business'].map(name=>`<img loading="lazy" decoding="async" src="images/editions/${name}.png" alt="Master ${name}">`).join('');
     return `<a class="ms-banner" href="master-series.html">
       <div class="ms-stack">${covers}</div>
-      <div class="ms-copy"><small>BOOKIVO COLLECTION &nbsp; / &nbsp; 03 EBOOKS</small>
-      <h2>Master Series</h2><p>Build better habits, plan your money and test a business idea.</p>
-      <ul>${['Premium PDF editions','Lifetime access','Practical worksheets','30-day action plan','Progress tracker','3 free Hindi audio summaries (coming soon)'].map(x=>'<li>'+x+'</li>').join('')}</ul>
-      <div class="ms-deal"><b>Get all 3 for ₹149 &nbsp; →</b><span><s>₹257</s> &nbsp; Save ₹108 (42%)</span></div></div>
+      <div class="ms-copy"><small>BOOKIVO COLLECTION &nbsp; / &nbsp; 07 EBOOKS</small>
+      <h2>Master Series</h2><p>Pick any three for ₹499 or less. Get all seven with online trackers.</p>
+      <ul>${['Premium PDF editions','Lifetime access','Practical worksheets','30-day action plan','Progress tracker','7 included video summaries (coming soon)'].map(x=>'<li>'+x+'</li>').join('')}</ul>
+      <div class="ms-deal"><b>Get all 7 for ₹699 &nbsp; →</b><span><s>₹1,493</s> &nbsp; Save ₹794 (53%)</span></div></div>
     </a>`;
   }
   function footer(content) {
@@ -1487,6 +1702,44 @@
 
   w.Bookivo.Shell = { init, logoHTML, refresh: syncHeader };
 })(window);
+
+(function(B){
+  B.requireLogin=function(claim=false,next=location.pathname+location.search){
+    if(document.querySelector('#guestGate'))return;
+    const dialog=document.createElement('dialog');
+    dialog.id='guestGate';
+    dialog.setAttribute('aria-labelledby','guestTitle');
+    dialog.innerHTML=`<button aria-label="Close" class="gate-close">×</button>
+      <svg viewBox="0 0 24 24" width="62" height="62" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 4h10v16H10M3 12h12m-5-5 5 5-5 5"/></svg>
+      <h2 id="guestTitle">Sign in</h2><p>You’re not signed in yet. Log in or create an account to ${claim?'claim Master Money for free':'access this page'}.</p>
+      <div><a class="btn btn-primary" href="login.html">Log in</a><a class="btn btn-secondary" href="signup.html">Sign up</a></div>`;
+    document.body.append(dialog);
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    dialog.onclose=()=>dialog.remove();
+    dialog.querySelectorAll('a').forEach(a=>a.onclick=()=>sessionStorage.setItem('bv_after_signin',next));
+    dialog.showModal();
+  };
+  B.claimMoney=async function(button){
+    if(!B.AuthStore.get())return B.requireLogin(true,new URL('master-money/',document.baseURI).pathname);
+    button.disabled=true;
+    try{
+      await B.Api.orders.result(B.supabase.rpc('bv_claim_money'));
+      location.assign(new URL('my-books.html',document.baseURI));
+    }catch{B.Toast.show('Could not add Master Money. Please sign in again and retry.','error');}
+    finally{button.disabled=false;}
+  };
+  document.addEventListener('click',e=>{
+    const claim=e.target.closest('[data-claim-money]');
+    if(claim){e.preventDefault();e.stopImmediatePropagation();B.claimMoney(claim);return;}
+    const a=e.target.closest('a[href]');
+    if(!a||a.closest('#guestGate')||B.AuthStore.get()||a.origin!==location.origin)return;
+    const path=a.pathname.split('/').pop();
+    if(!['account.html','orders.html','tickets.html','my-books.html','pages.html','login.html'].includes(path))return;
+    if(path==='my-books.html'&&B.Api.orders.guestAccess())return;
+    e.preventDefault();e.stopImmediatePropagation();
+    B.requireLogin(false,path==='login.html'?location.pathname:a.pathname+a.search);
+  },true);
+})(window.Bookivo);
 ;
 // js/pages/checkout.js
 'use strict';
@@ -1566,7 +1819,10 @@
     const series=options?.series || full;
     if(series || saved.coupon==='MASTER_SERIES')form.elements.coupon.value='';
     $('.discount-message').textContent='';
-    const automatic=series ? (full && options?.discount!==false ? {code:'MASTER_SERIES'} : null) : (window.bookivoSettings?.offers||[]).find(o=>o.auto && o.code!=='PARTNER_PATTERN' && currentItems.some(i=>i.id!=='book-4' && i.price*100>o.minimum && (!o.book_ids || o.book_ids.includes(i.id))));auto19=!!automatic;if(auto19){appliedCoupon=automatic.code;form.elements.coupon.value=automatic.code;modal.querySelector('[data-remove-auto]').hidden=false;$('.discount-message').textContent='Offer applied';}else modal.querySelector('[data-remove-auto]').hidden=true;
+    const automatic=series ? (full ? {code:'MASTER_SERIES'} : null) : (window.bookivoSettings?.offers||[]).find(o=>o.auto && o.code!=='PARTNER_PATTERN' && currentItems.some(i=>i.id!=='book-4' && i.price*100>o.minimum && (!o.book_ids || o.book_ids.includes(i.id))));auto19=!!automatic;if(auto19){appliedCoupon=automatic.code;form.elements.coupon.value=automatic.code;modal.querySelector('[data-remove-auto]').hidden=false;$('.discount-message').textContent='Offer applied';}else modal.querySelector('[data-remove-auto]').hidden=true;
+    form.elements.coupon.readOnly=full;
+    $('[data-apply-coupon]').hidden=full;
+    if(full)$('[data-remove-auto]').hidden=true;
     setMode(auto19?'coupon':B.AuthStore.get()?'pages':'coupon');if(saved.pages&&!auto19)form.elements.pages.value=saved.pages;
     const selected=!series && sessionStorage.getItem('bv_selected_coupon');if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
     updateButton();B.Track.event('InitiateCheckout',{content_ids:currentItems.map(book=>book.id),value:B._lastPricing.total,currency:'INR'});B.Modal.open(modal);

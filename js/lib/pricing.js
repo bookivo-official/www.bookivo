@@ -14,9 +14,9 @@
     return { year: part('year'), month: part('month'), day: part('day') };
   }
   function is19thIST(date) { return getISTDate(date).day === 19; }
-  const seriesIds=['book-4','book-5','book-6'];
+  const seriesIds=['book-5','book-6','book-8','book-9','book-10','book-11','book-12'];
   function fullSeries(items){
-    return items.length===3 && seriesIds.every((id,i)=>items.some(b=>b.id===id && b.price===[59,99,99][i]));
+    return [3,7].includes(items.length) && new Set(items.map(b=>b.id)).size===items.length && items.every(b=>seriesIds.includes(b.id));
   }
   function calculateOrder(input) {
     const items = Array.isArray(input.items) ? input.items : [];
@@ -28,16 +28,18 @@
     let label = '';
     let requestedPages = 0;
     const code = String(input.couponCode || '').trim().toUpperCase();
-    if(mode==='coupon' && code==='MASTER_SERIES'){
-      const valid=fullSeries(items);
-      if(!valid) warnings.push('Select all three Master ebooks together for this offer.');
-      const lines=items.map(item=>{
-        const discount=valid && item.id!=='book-4'?54:0;
-        return {...item,discount,total:item.price-discount};
+    if(fullSeries(items)){
+      const total=Math.min(subtotal,items.length===7?699:499);
+      let sum=0,allocated=0;
+      const lines=[...items].sort((a,b)=>a.id<b.id?-1:1).map(item=>{
+        sum+=item.price;
+        const next=Math.round(sum*total/subtotal),due=next-allocated;
+        allocated=next;
+        return {...item,discount:item.price-due,total:due};
       });
-      const discountTotal=valid?108:0;
-      return whole({lines,subtotal,total:subtotal-discountTotal,discountTotal,appliedLabel:valid?code:'',pagesUsed:0,warnings});
+      return {lines,subtotal,total,discountTotal:subtotal-total,appliedLabel:'MASTER_SERIES',pagesUsed:0,warnings,rounding:0};
     }
+    if(code==='MASTER_SERIES')warnings.push('Choose three or seven Master ebooks.');
     const offers=typeof window!=='undefined' ? window.bookivoSettings?.offers : input.offers;
     if(mode==='coupon' && offers && code){
       const offer=offers.find(o=>o.code===code && code!=='PARTNER_PATTERN') || (/^BOOKIVO\d{3,}$/.test(code) && offers.find(o=>o.code==='PARTNER_PATTERN'));

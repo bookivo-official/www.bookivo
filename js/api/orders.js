@@ -16,7 +16,7 @@
   function signIn() {
     const next=new URL(location.href);
     sessionStorage.setItem('bv_after_signin',next.pathname+next.search);
-    location.assign(new URL('sign in/index.html',document.baseURI));
+    B.requireLogin();
   }
   function guestAccess(book){
     const id=sessionStorage.getItem('bv_pdf_order');
