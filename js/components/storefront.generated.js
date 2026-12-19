@@ -296,7 +296,7 @@
       "new"
     ],
     "releasedAt": "2026-12-17",
-    "cover": "images/editions/money.jpg",
+    "cover": "images/editions/money.png",
     "gallery": [
       "master-money/hero.png",
       "master-money/contents.png",
@@ -345,7 +345,7 @@
       "habits"
     ],
     "price": 99,
-    "mrp": 99,
+    "mrp": 149,
     "pages": 60,
     "format": "PDF",
     "language": "English",
@@ -353,7 +353,7 @@
       "new"
     ],
     "releasedAt": "2026-12-17",
-    "cover": "images/editions/yourself.jpg",
+    "cover": "images/editions/yourself.png",
     "gallery": [
       "master-yourself/hero.jpg",
       "master-yourself/contents.jpg",
@@ -402,7 +402,7 @@
       "MVP"
     ],
     "price": 99,
-    "mrp": 99,
+    "mrp": 149,
     "pages": 65,
     "format": "PDF",
     "language": "English",
@@ -410,7 +410,7 @@
       "new"
     ],
     "releasedAt": "2026-12-17",
-    "cover": "images/editions/business.jpg",
+    "cover": "images/editions/business.png",
     "gallery": [
       "master-business/hero.jpg",
       "master-business/contents.jpg",
@@ -442,7 +442,7 @@
     "isReal": true,
     "pdf": true
   };
-  const collection = {author, ...{"id": "book-7", "slug": "250-cinematic-portrait-prompts", "title": "250 Cinematic Portrait Prompts", "subtitle": "250 copy-ready AI portrait prompts for girls", "category": "Self Growth", "tags": ["AI", "portrait photography", "prompts", "girls", "cinematic"], "price": 99, "mrp": 249, "pages": 274, "format": "Interactive ebook", "language": "English", "badges": ["new"], "releasedAt": "2026-12-18", "folder": "BOOK-2", "cover": "images/editions/250.jpg", "gallery": ["images/editions/hero.jpg", "images/editions/ten.jpg", "images/editions/duo1.jpg", "images/editions/duo2.jpg", "images/editions/guide.png"], "preview": ["images/editions/ten.jpg", "images/editions/duo1.jpg", "images/editions/duo2.jpg"], "description": "Choose a look, copy the prompt and add your photo. Try bridal portraits, street fashion, sports and fantasy scenes.", "learn": ["Use a reference photo", "Choose a style", "Copy and adapt each prompt"], "chapters": [{"title": "Portrait gallery", "subtitle": "250 looks"}], "faq": [{"q": "How do I read it?", "a": "Sign in with your checkout email and open My Shelf. Copy the complete prompt under each portrait."}, {"q": "Is this the 25-prompt book?", "a": "This separate edition includes 250 different prompts across 274 pages."}], "url": "250-cinematic-portrait-prompts/", "isReal": true, "sampleUrl": "", "fileUrl": ""}};
+  const collection = {author, ...{"id": "book-7", "slug": "250-cinematic-portrait-prompts", "title": "250 Cinematic Portrait Prompts", "subtitle": "250 copy-ready AI portrait prompts for girls", "category": "Self Growth", "tags": ["AI", "portrait photography", "prompts", "girls", "cinematic"], "price": 99, "mrp": 249, "pages": 274, "format": "Interactive ebook", "language": "English", "badges": ["new"], "releasedAt": "2026-12-18", "folder": "BOOK-2", "cover": "images/editions/250.jpg", "gallery": ["images/editions/hero.jpg", "images/editions/portraits.png", "images/editions/duo1.jpg", "images/editions/duo2.jpg", "images/editions/guide.png"], "preview": ["images/editions/portraits.png", "images/editions/duo1.jpg", "images/editions/duo2.jpg"], "description": "Choose a look, copy the prompt and add your photo. Try bridal portraits, street fashion, sports and fantasy scenes.", "learn": ["Use a reference photo", "Choose a style", "Copy and adapt each prompt"], "chapters": [{"title": "Portrait gallery", "subtitle": "250 looks"}], "faq": [{"q": "How do I read it?", "a": "Sign in with your checkout email and open My Shelf. Copy the complete prompt under each portrait."}, {"q": "Is this the 25-prompt book?", "a": "This separate edition includes 250 different prompts across 274 pages."}], "url": "250-cinematic-portrait-prompts/", "isReal": true, "sampleUrl": "", "fileUrl": ""}};
   cookbook.url='the-cookbook-99-recipes/';
   portraitBook.url='25-ai-prompts-for-cinematic-portraits/';
   toolkitBook.url='the-ai-toolkit/';
@@ -1326,7 +1326,7 @@
 
   function seriesBanner(){
     if(document.body.dataset.page==='master-series')return '';
-    const covers=['yourself','money','business'].map(name=>`<img loading="lazy" decoding="async" src="images/editions/${name}.jpg" alt="Master ${name}">`).join('');
+    const covers=['yourself','money','business'].map(name=>`<img loading="lazy" decoding="async" src="images/editions/${name}.png" alt="Master ${name}">`).join('');
     return `<a class="ms-banner" href="master-series.html">
       <div class="ms-stack">${covers}</div>
       <div class="ms-copy"><small>BOOKIVO COLLECTION &nbsp; / &nbsp; 03 EBOOKS</small>

@@ -22,3 +22,7 @@ html body :is(h1,h2,h3,h4,h5,h6,.brand,.brand strong,.brand span,.footer-brand,.
  html body main p{font-size:14px;line-height:1.45}
  html body .portrait-subtitle{font-size:14px!important}
 }
+
+html body :is(h1,h2,h3,h4,h5,h6,.brand,.footer-brand,.sidebar-brand,.book-card__title,.ms-line strong){-webkit-text-stroke:.022em currentColor}
+html body .ms-stack img,html body .ms-line img{box-shadow:none;background:transparent;filter:drop-shadow(0 6px 6px #192b4826)}
+.ms-line del{display:block;font-size:.8em;color:#62748e}

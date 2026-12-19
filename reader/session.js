@@ -15,10 +15,35 @@
       const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>{failed.clear();pump();};status.append(retry);
     } else if(!cache.has(center))status.textContent='Loading page '+center+'…';
   }
+  let documentTask;
+  async function openEdition(){
+    if(!window.pdfjsLib)await new Promise((ok,fail)=>{
+      const script=document.createElement('script');
+      script.src='../pdf-reader/pdf.min.js';script.onload=ok;script.onerror=fail;
+      document.head.appendChild(script);
+    });
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc='../pdf-reader/pdf.worker.min.js';
+    const data=await (await context.pdf()).arrayBuffer();
+    const doc=await window.pdfjsLib.getDocument({data,isEvalSupported:false}).promise;
+    if(doc.numPages!==reader.total)throw Error('Edition mismatch');
+    return doc;
+  }
+  async function renderPDF(n){
+    documentTask ||= openEdition().catch(error=>{documentTask=null;throw error});
+    const doc=await documentTask;
+    const page=await doc.getPage(n);
+    const viewport=page.getViewport({scale:1});
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    try{
+      await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+      return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Render failed')),'image/jpeg',.95));
+    }finally{canvas.width=0;page.cleanup()}
+  }
   async function load(page){
     pending.add(page);
     try {
-      const blob=await context.image(page);
+      const blob=await (context.bookId==="book-7"?renderPDF(page):context.image(page));
       if(!closed && wanted().includes(page)){
         const url=URL.createObjectURL(blob);cache.set(page,url);reader.onImage(page,url);
         if(page===center)context.progress(page);
@@ -45,7 +70,7 @@
     if(cache.has(page))context.progress(page);
     pump();
   }
-  window.addEventListener('pagehide',event=>{if(!event.persisted){closed=true;for(const url of cache.values())URL.revokeObjectURL(url);}});
+  window.addEventListener('pagehide',event=>{if(!event.persisted){closed=true;documentTask?.then(doc=>doc.destroy()).catch(()=>{});for(const url of cache.values())URL.revokeObjectURL(url);}});
   window.startBookivoReader(reader);
 })();
 

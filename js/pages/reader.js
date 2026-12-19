@@ -44,7 +44,7 @@
     }
     let last=entry.last_page, prompts;
     window.BookivoReader={start:last,total:book.pages,bookId:book.id,
-      pdf:()=>B.Download.pdf(local),
+      pdf:()=>book.id==='book-7' ? B.Api.orders.result(bucket.download(book.storage_prefix+'/book.pdf')) : B.Download.pdf(local),
       filename:local.slug+'.pdf',
       setExpanded(expanded){
         root.querySelector('[data-stage]').classList.toggle('page-expanded',expanded);

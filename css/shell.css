@@ -309,7 +309,7 @@ body[data-page="home"] .why-card:hover{transform:translateY(-6px);box-shadow:var
 
 html{scroll-padding-top:130px}
 .ms-banner,.ms-head,.ms-line,.ms-bill,.master-audio{font-family:var(--font-body);color:#0b1f4b}
-.ms-banner{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:4%;width:min(1180px,94%);margin:56px auto;padding:48px 4%;border:3px solid transparent;border-radius:24px;background:linear-gradient(118deg,#d8ecff,#fff 60%,#edf6ff) padding-box,linear-gradient(110deg,#081e66,#1863ec 20%,#67e6ff 24%,#1863ec 28%,#081e66 50%,#1863ec 70%,#67e6ff 74%,#1863ec 78%,#081e66) border-box;background-size:100% 100%,200% 100%;animation:ms-shine 5s linear infinite;text-decoration:none!important;box-shadow:0 14px 32px #164abd12}
+.ms-banner{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:4%;width:min(1180px,94%);margin:56px auto;padding:48px 4%;border:5px solid transparent;border-radius:24px;background:linear-gradient(118deg,#d8ecff,#fff 60%,#edf6ff) padding-box,linear-gradient(110deg,#081e66,#1863ec 20%,#67e6ff 24%,#1863ec 28%,#081e66 50%,#1863ec 70%,#67e6ff 74%,#1863ec 78%,#081e66) border-box;background-size:100% 100%,200% 100%;animation:ms-shine 5s linear infinite;text-decoration:none!important;box-shadow:0 14px 32px #164abd12}
 @keyframes ms-shine{to{background-position:0 0,200% 0}}
 @media(prefers-reduced-motion:reduce){.ms-banner{animation:none}}
 .ms-stack{display:flex;align-items:center;justify-content:center;padding:7% 0}

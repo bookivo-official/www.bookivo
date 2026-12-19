@@ -15,7 +15,7 @@
         <span><strong>${b.title.split(':')[0]}</strong><span>${goals[i]}</span>
         <small>${b.pages} pages · Downloadable PDF</small>
         <em>30-min Hindi audio summary · ₹19 · Coming soon</em></span>
-        <b>₹${b.price}</b></label>`).join('')}
+        <b>${b.mrp>b.price?'<del>₹'+b.mrp+'</del> ':''}₹${b.price}</b></label>`).join('')}
       <p class="ms-note">Read online or download your PDFs from My Shelf after payment. Audio summaries are coming soon and won’t be charged today.</p></section>
       <aside class="ms-bill"><h2>Order summary</h2><div aria-live="polite" id="msTotals"></div>
       <button class="btn btn-primary" id="msBuy"></button><small>Secure checkout with Cashfree</small></aside></div>`;
