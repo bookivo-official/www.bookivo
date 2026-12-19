@@ -68,7 +68,7 @@ const server=http.createServer((req,res)=>{
         assert.ok(help.y>=brand.y+brand.height,'Footer sections do not overlap');
       }
     }
-    await page.goto(origin+'/books.html');await page.waitForFunction(()=>document.querySelector('#catalogCount')?.textContent.includes('3'));
+    await page.goto(origin+'/books.html');await page.waitForFunction(()=>document.querySelector('#catalogCount')?.textContent.includes('7'));
     // PRIME stays alongside the storefront and survives full document navigation.
     const prime = page.locator('#chatModal');
     for (const width of [1440, 390]) {

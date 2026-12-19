@@ -16,7 +16,7 @@
         row.querySelector('img').src=book.cover;
         row.querySelector('strong').textContent=book.title.split(':')[0];
         row.querySelector('a').href='read.html?book='+encodeURIComponent(book.id);
-        if(book.pdf){
+        if(book.pdf || B.Download.serverOnly(book)){
           const button=document.createElement('button');
           button.className='btn btn-secondary';
           button.textContent='Download your ebook';

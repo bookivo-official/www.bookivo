@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{
         if(endpoint==='book.pdf'){
           const slug=url.pathname.split('/').at(-2);
           const source=process.env['TEST_'+slug.split('-').at(-1).toUpperCase()+'_PDF'];
-          return route.fulfill({...(source?{path:source}:{body:'%PDF-1.7 fixture'}),contentType:'application/pdf',headers:{'access-control-allow-origin':'*'}});
+          return route.fulfill({...(source?{path:source}:{body:await (async()=>{const pdf=await require('../js/vendor/pdf-lib.min.js').PDFDocument.create();pdf.addPage();return Buffer.from(await pdf.save())})()}),contentType:'application/pdf',headers:{'access-control-allow-origin':'*'}});
         }
         if(endpoint==='prompts.json'){
           const data=process.env.BOOKIVO_TEST_PROMPTS ? JSON.parse(fs.readFileSync(process.env.BOOKIVO_TEST_PROMPTS,'utf8')) : {17:'Offline clipboard test'};
@@ -87,7 +87,7 @@ const server=http.createServer((req,res)=>{
         assert.equal(await offset(),moved);
         await page.keyboard.press('Escape');
       }
-      assert.equal(await page.locator('.ms-banner').evaluate(el=>getComputedStyle(el).borderTopWidth),'3px');
+      assert.equal(await page.locator('.ms-banner').evaluate(el=>getComputedStyle(el).borderTopWidth),'5px');
       await page.locator('.ms-banner').scrollIntoViewIfNeeded();
       if(process.env.QA_DIR)await page.locator('.ms-banner').screenshot({path:path.join(process.env.QA_DIR,'banner'+width+'.png')});
       await page.locator('.ms-banner').click();
@@ -123,7 +123,11 @@ const server=http.createServer((req,res)=>{
       const row=page.locator('.paid-book').nth(i);
       const download=page.waitForEvent('download');
       await row.locator('button').click();
-      assert.equal((await download).suggestedFilename(),'master-'+name+'.pdf');
+      const saved=await download;
+      const lib=require('../js/vendor/pdf-lib.min.js');
+      const linked=await lib.PDFDocument.load(fs.readFileSync(await saved.path()));
+      for(const pdfPage of linked.getPages())assert.ok(pdfPage.node.Annots().asArray().some(ref=>linked.context.lookup(ref).toString().includes('https://bookivo.in/master-series.html')));
+      assert.equal(saved.suggestedFilename(),'master-'+name+'.pdf');
       assert.equal(await row.locator('a').getAttribute('href'),'read.html?book=book-'+(4+i));
     }
     await page.locator('.paid-book a').first().click();

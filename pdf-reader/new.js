@@ -592,8 +592,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const blob = await parent.BookivoReader.pdf();
             const url = URL.createObjectURL(blob);
             const link = document.getElementById('downloadBtn');
-            link.href = url;
-            link.download = parent.BookivoReader.filename;
+            link.removeAttribute('href');
+            link.setAttribute('role','button');
+            link.tabIndex=0;
+            link.style.cursor='pointer';
+            link.onclick=event=>{
+                event.preventDefault();
+                if(link.getAttribute('aria-busy')==='true')return;
+                link.setAttribute('aria-busy','true');
+                parent.BookivoReader.download(link,blob).finally(()=>link.removeAttribute('aria-busy'));
+            };
+            link.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();link.click();}};
             await openSource(url);
         } catch {
             hideLoader();

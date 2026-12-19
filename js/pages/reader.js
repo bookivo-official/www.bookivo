@@ -42,10 +42,16 @@
       lastKey=page+state;pending={page,state};clearTimeout(timer);
       if(state!=='currently_reading'){exiting=true;void drain();}else timer=setTimeout(drain,420);
     }
+    if(B.Download.serverOnly(local)){
+      const download=document.createElement('button');
+      download.textContent='Download';
+      download.onclick=()=>B.Download.warning();
+      root.querySelector('header').append(download);
+    }
     let last=entry.last_page, prompts;
     window.BookivoReader={start:last,total:book.pages,bookId:book.id,
       pdf:()=>book.id==='book-7' ? B.Api.orders.result(bucket.download(book.storage_prefix+'/book.pdf')) : B.Download.pdf(local),
-      filename:local.slug+'.pdf',
+      download:(button,blob)=>B.Download.start(local,button,blob),filename:local.slug+'.pdf',
       setExpanded(expanded){
         root.querySelector('[data-stage]').classList.toggle('page-expanded',expanded);
         root.querySelector('header').inert=expanded;

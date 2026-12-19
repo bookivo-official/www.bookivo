@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{
         if(endpoint==='book.pdf'){
           const slug=url.pathname.split('/').at(-2);
           const source=process.env['TEST_'+slug.split('-').at(-1).toUpperCase()+'_PDF'];
-          return route.fulfill({...(source?{path:source}:{body:'%PDF-1.7 fixture'}),contentType:'application/pdf',headers:{'access-control-allow-origin':'*'}});
+          return route.fulfill({...(source?{path:source}:{body:await (async()=>{const pdf=await require('../js/vendor/pdf-lib.min.js').PDFDocument.create();pdf.addPage();return Buffer.from(await pdf.save())})()}),contentType:'application/pdf',headers:{'access-control-allow-origin':'*'}});
         }
         if(endpoint==='prompts.json'){
           const data=process.env.BOOKIVO_TEST_PROMPTS ? JSON.parse(fs.readFileSync(process.env.BOOKIVO_TEST_PROMPTS,'utf8')) : {17:'Offline clipboard test'};
@@ -72,7 +72,7 @@ const server=http.createServer((req,res)=>{
       await page.setViewportSize({width,height});
       for(const n of [1,2,3,4,5,6]){await page.goto(origin+(n>=4?'/master-'+['money','yourself','business'][n-4]+'/index.html':'/BOOK-'+n+'/index.html'));await page.waitForFunction(()=>!!window.BookivoProduct||document.querySelector('#addToCartBtn')?.textContent.includes('Add'));await page.locator('#buyNowBtn').waitFor();
        if(width>=861)for(const id of ['buyNowBtn','addToCartBtn']){const box=await page.locator('#'+id).boundingBox();assert.ok(box.y>=0&&box.y+box.height<=height,'Above fold '+n+' '+width+' '+id+' '+JSON.stringify(box));}
-       if(width<861){const gallery=await page.locator('.gallery-main').boundingBox();assert.ok(Math.abs(gallery.width/gallery.height-16/9)<0.02);const desc=page.locator(n===1?'.benefits':'.portrait-subtitle');const d=await desc.boundingBox(),b=await page.locator('#buyNowBtn').boundingBox();assert.ok(b.y>=d.y+d.height);}
+       if(width<861){const gallery=await page.locator('.gallery-main').boundingBox();assert.ok(Math.abs(gallery.width/gallery.height-16/9)<0.02);const desc=page.locator('.product-title');const d=await desc.boundingBox(),b=await page.locator('#buyNowBtn').boundingBox();assert.ok(b.y>=d.y+d.height);}
        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
        await page.screenshot({path:path.join(root,'../.bookivo-qa/product-'+n+'-'+width+'.png')});
       }
@@ -83,7 +83,7 @@ const server=http.createServer((req,res)=>{
       await page.setViewportSize({width,height:800});
       await page.goto(origin+'/read.html?book='+id);
       const reader=page.frameLocator('iframe');
-      const download=reader.locator('#downloadBtn[href^="blob:"]');
+      const download=reader.locator('#downloadBtn[role="button"]');
       await download.waitFor();
       if(process.env['TEST_'+slug.split('-').at(-1).toUpperCase()+'_PDF']){
         await reader.locator('#book img[src^="blob:"]').first().waitFor({state:'attached'});
@@ -96,6 +96,13 @@ const server=http.createServer((req,res)=>{
         assert.equal((await dl).suggestedFilename(),slug+'.pdf');
         assert.equal(page.url(),before);
       }
+    }
+    for(const id of ['book-2','book-7']){
+      const before=loads.length;
+      await page.evaluate(id=>Bookivo.Download.start({id},document.createElement('button')),id);
+      await page.locator('#online-only-notice').waitFor();
+      await page.locator('#online-only-notice').waitFor({state:'detached',timeout:2700});
+      assert.equal(loads.length,before);
     }
     entries=[];await page.reload();await page.getByText('This book is not on your shelf').waitFor();assert.equal(await page.locator('[data-download]').count(),0);
     await page.goto(origin+'/master-money/index.html');
@@ -121,7 +128,7 @@ const server=http.createServer((req,res)=>{
     await page.getByRole('button',{name:/Download your ebook/}).waitFor();
     await page.evaluate(async()=>{Bookivo.Api.orders.getStatus=async()=>({status:'cancelled',orderId:'test',items:[]});await Bookivo.PageHandlers.thankyou();});
     assert.equal(await page.getByRole('button',{name:/Download your ebook/}).count(),0);
-    await page.goto(origin+'/index.html');await page.locator('#home-books .book-card').first().waitFor();assert.equal(await page.locator('#home-books .book-card').count(),6);
+    await page.goto(origin+'/index.html');await page.locator('#home-books .book-card').first().waitFor();assert.equal(await page.locator('#home-books .book-card').count(),7);
     await page.evaluate(async()=>{const session={user:{id:'google-test',app_metadata:{provider:'google'},user_metadata:{}}};Bookivo.supabase.auth.getSession=async()=>({data:{session}});Bookivo.supabase.auth.updateUser=async({data})=>({data:{user:{user_metadata:data}}});Bookivo.AuthStore.set({id:'google-test',name:'bookivouser'});await Bookivo.ensureProfileName();});
     await page.getByLabel('Your name',{exact:true}).waitFor();assert.equal(await page.getByLabel('Your name',{exact:true}).getAttribute('maxlength'),'12');await page.getByRole('button',{name:'Close name prompt'}).click();assert.equal(await page.evaluate(()=>Bookivo.AuthStore.get().name),'bookivouser');
     await page.evaluate(async()=>{localStorage.removeItem('bv_name_google-test');await Bookivo.ensureProfileName();});await page.getByLabel('Your name',{exact:true}).fill('Samson');await page.getByRole('button',{name:'Save name',exact:true}).click();assert.equal(await page.evaluate(()=>Bookivo.AuthStore.get().name),'Samson');
