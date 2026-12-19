@@ -2,7 +2,23 @@
   --blue-600:#1D4ED8; --blue-700:#1E3FB0; --blue-500:#2F6BEA; --blue-400:#1A9BE6;
   --blue-100:#E8EFFD; --blue-50:#F3F7FF; --navy-900:#0B1F4B; --navy-700:#17306E;
   --ink-900:#0F172A; --ink-700:#334155; --ink-500:#64748B; --ink-300:#CBD5E1; --ink-200:#E2E8F0; --ink-100:#F1F5F9;
-  --white:#FFFFFF; --success:#16A34A; --danger:#DC2626; --font-heading:'Fraunces', Georgia, serif;
+  --white:#FFFFFF; --success:#16A34A; --danger:#DC2626; --font-heading:'Bookivo Termes', Georgia, serif;
   --font-body:'Inter', Arial, sans-serif; --font-badge:'Bebas Neue', Impact, sans-serif; --font-mono:'JetBrains Mono', monospace;
   --radius-input:12px; --radius-card:16px; --radius-modal:24px; --shadow-soft:0 12px 36px rgba(15,23,42,.08); --content-width:1280px;
+}
+
+@font-face{font-family:'Bookivo Termes';src:url('../images/editions/termes.otf') format('opentype');font-weight:700;font-display:swap}
+html body :is(h1,h2,h3,h4,h5,h6,.brand,.brand strong,.brand span,.footer-brand,.sidebar-brand,.book-card__title,.section-title,.page-title,.sidebar-section-title,.ms-card strong,.ms-line strong,.ms-jump strong){font-family:'Bookivo Termes',Georgia,serif!important;font-weight:700!important}
+.book-card__cover img.future-volume,.generated-cover{transform:perspective(850px) rotateY(13deg) scale(.91);box-shadow:-9px 0 0 #213044,-12px 8px 16px #0005}
+@media(max-width:700px){
+ html body .ms-banner{display:grid;grid-template-columns:33% 1fr;gap:12px;padding:16px 12px;margin:16px auto;text-align:left}
+ html body .ms-banner :is(ul,p,small,.ms-deal span){display:none}
+ html body .ms-stack{width:95%;padding:4px}
+ html body .ms-banner h2{font-size:25px;margin:0 0 7px}
+ html body .ms-deal b{font-size:13px;padding:10px 4px}
+ html body .book-card__title{font-size:17px;line-height:1.13}
+ html body .book-card__author,html body .portrait-tags,html body .book-page .benefits{display:none!important}
+ html body .book-page .product-title,html body main h1{font-size:clamp(25px,7vw,32px)!important;line-height:1.08}
+ html body main p{font-size:14px;line-height:1.45}
+ html body .portrait-subtitle{font-size:14px!important}
 }

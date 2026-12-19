@@ -5,7 +5,7 @@
   if(!context){status.textContent='Open this reader from My Shelf.';return;}
   const cache=new Map(),pending=new Set(),failed=new Set();
   let center=context.start,closed=false;
-  const reader={start:center,total:context.total,promptsEnabled:context.bookId==='book-2',prompt:context.prompt,setExpanded:context.setExpanded,visit};
+  const reader={start:center,total:context.total,firstPrompt:context.bookId==='book-7'?23:5,lastPrompt:context.bookId==='book-7'?272:29,promptsEnabled:['book-2','book-7'].includes(context.bookId),prompt:context.prompt,setExpanded:context.setExpanded,visit};
   const wanted=()=>[center,center+1,center-1,center+2,center-2].filter(p=>p>0&&p<=reader.total);
   function notice(){
     const missing=wanted().filter(p=>failed.has(p) && (p===center || p===center+1));

@@ -29,7 +29,7 @@
 
   function seriesBanner(){
     if(document.body.dataset.page==='master-series')return '';
-    const covers=['yourself','money','business'].map(name=>`<img loading="lazy" decoding="async" src="master-${name}/cover.jpg" alt="Master ${name}">`).join('');
+    const covers=['yourself','money','business'].map(name=>`<img loading="lazy" decoding="async" src="images/editions/${name}.jpg" alt="Master ${name}">`).join('');
     return `<a class="ms-banner" href="master-series.html">
       <div class="ms-stack">${covers}</div>
       <div class="ms-copy"><small>BOOKIVO COLLECTION &nbsp; / &nbsp; 03 EBOOKS</small>

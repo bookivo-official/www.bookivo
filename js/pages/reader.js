@@ -55,7 +55,7 @@
         return B.Api.orders.result(bucket.download(book.storage_prefix+'/images/page'+page+'.png'));
       },
       async prompt(page){
-        if(book.id!=='book-2'||page<5||page>29)return null;
+        if(book.id==='book-7' ? page<23||page>272 : book.id!=='book-2'||page<5||page>29)return null;
         if(!prompts)prompts=await (await B.Api.orders.result(bucket.download(book.storage_prefix+'/prompts.json'))).text().then(JSON.parse);
         return prompts[page];
       },

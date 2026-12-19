@@ -35,7 +35,7 @@
     faq: [{q:'What is included in this ebook?',a:'This 30-page digital ebook includes 25 ready-to-use AI portrait prompts for girls. The prompts cover golden-hour portraits, luxury fashion, dramatic midnight aesthetics and other cinematic looks.'},{q:'How do I use the prompts?',a:'Copy a prompt and adapt its details to your preferred image-generation tool. Follow the visual guide included in the ebook, then adjust the scene, lighting and styling to suit your idea.'},{q:'What format is the ebook?',a:'Read the 30 pages inside BOOKIVO on a phone, tablet or computer. Open My Shelf after payment to resume reading and copy the prompts.'}],
     sampleUrl: '', fileUrl: '', isReal: true
   };
-  const toolkitBook = {"id": "book-3", "slug": "ai-toolkit", "title": "The AI Toolkit: Turn Everyday Tasks into Done", "subtitle": "10 powerful free AI tools. One practical beginner\u2019s guide.", "author": "the_samsonpaul", "category": "Self Growth", "tags": ["AI", "productivity", "beginner", "tools", "workflows"], "price": 199, "mrp": 199, "pages": 38, "format": "Downloadable PDF", "language": "English", "badges": ["new"], "releasedAt": "2026-11-22", "folder": "BOOK-3", "cover": "images/toolkit-cover.webp", "gallery": ["BOOK-3/images/hero.png", "BOOK-3/images/inside.png", "BOOK-3/images/journey.png", "BOOK-3/images/learn.png", "BOOK-3/images/beginners.png"], "preview": [], "description": "Go from \u201cwhere do I start?\u201d to your first useful AI project. This 38-page guide brings together ten tool walkthroughs, twelve reusable prompts, five practical workflows and a seven-day action plan.", "learn": ["Understand what each of ten AI tools can do and how to get started.", "Follow practical steps for summaries, visuals, content and small apps.", "Adapt twelve reusable prompts and combine tools into five workflows.", "Build a habit with a seven-day plan and learn about privacy, licences and free-plan limits."], "chapters": [{"title": "Start with confidence", "subtitle": "Before you start, five ground rules and a quick way to choose your first tool."}, {"title": "Ten guided tool walkthroughs", "subtitle": "Practical introductions and setup steps for learning, content creation and productivity."}, {"title": "Put the tools to work", "subtitle": "Five workflows, an at-a-glance comparison and twelve reusable prompts."}, {"title": "Build your own routine", "subtitle": "A seven-day action plan and realistic guidance about changing free plans."}], "faq": [{"q": "What will I receive?", "a": "A 38-page PDF ebook. Download it after successful payment or later from My Shelf."}, {"q": "Can I read this ebook inside BOOKIVO?", "a": "Yes. Open My Shelf to read online or save the PDF for offline use."}, {"q": "Are the AI tools free forever?", "a": "No guarantee. The guide explains free plans and their limits; providers can change pricing, availability and usage terms."}], "sampleUrl": "", "pdf": true, "isReal": true};
+  const toolkitBook = {"id": "book-3", "slug": "ai-toolkit", "title": "The AI Toolkit: Turn Everyday Tasks into Done", "subtitle": "10 powerful free AI tools. One practical beginner\u2019s guide.", "author": "the_samsonpaul", "category": "Self Growth", "tags": ["AI", "productivity", "beginner", "tools", "workflows"], "price": 199, "mrp": 199, "pages": 38, "format": "Downloadable PDF", "language": "English", "badges": ["new"], "releasedAt": "2026-11-22", "folder": "BOOK-3", "cover": "images/editions/toolkit.jpg", "gallery": ["BOOK-3/images/hero.png", "BOOK-3/images/inside.png", "BOOK-3/images/journey.png", "BOOK-3/images/learn.png", "BOOK-3/images/beginners.png"], "preview": [], "description": "Go from \u201cwhere do I start?\u201d to your first useful AI project. This 38-page guide brings together ten tool walkthroughs, twelve reusable prompts, five practical workflows and a seven-day action plan.", "learn": ["Understand what each of ten AI tools can do and how to get started.", "Follow practical steps for summaries, visuals, content and small apps.", "Adapt twelve reusable prompts and combine tools into five workflows.", "Build a habit with a seven-day plan and learn about privacy, licences and free-plan limits."], "chapters": [{"title": "Start with confidence", "subtitle": "Before you start, five ground rules and a quick way to choose your first tool."}, {"title": "Ten guided tool walkthroughs", "subtitle": "Practical introductions and setup steps for learning, content creation and productivity."}, {"title": "Put the tools to work", "subtitle": "Five workflows, an at-a-glance comparison and twelve reusable prompts."}, {"title": "Build your own routine", "subtitle": "A seven-day action plan and realistic guidance about changing free plans."}], "faq": [{"q": "What will I receive?", "a": "A 38-page PDF ebook. Download it after successful payment or later from My Shelf."}, {"q": "Can I read this ebook inside BOOKIVO?", "a": "Yes. Open My Shelf to read online or save the PDF for offline use."}, {"q": "Are the AI tools free forever?", "a": "No guarantee. The guide explains free plans and their limits; providers can change pricing, availability and usage terms."}], "sampleUrl": "", "pdf": true, "isReal": true};
   const moneyBook = {
     "id": "book-4",
     "slug": "master-money",
@@ -59,7 +59,7 @@
       "new"
     ],
     "releasedAt": "2026-12-17",
-    "cover": "master-money/cover.jpg",
+    "cover": "images/editions/money.jpg",
     "gallery": [
       "master-money/hero.png",
       "master-money/contents.png",
@@ -116,7 +116,7 @@
       "new"
     ],
     "releasedAt": "2026-12-17",
-    "cover": "master-yourself/cover.jpg",
+    "cover": "images/editions/yourself.jpg",
     "gallery": [
       "master-yourself/hero.jpg",
       "master-yourself/contents.jpg",
@@ -173,7 +173,7 @@
       "new"
     ],
     "releasedAt": "2026-12-17",
-    "cover": "master-business/cover.jpg",
+    "cover": "images/editions/business.jpg",
     "gallery": [
       "master-business/hero.jpg",
       "master-business/contents.jpg",
@@ -205,11 +205,12 @@
     "isReal": true,
     "pdf": true
   };
+  const collection = {author, ...{"id": "book-7", "slug": "250-cinematic-portrait-prompts", "title": "250 Cinematic Portrait Prompts", "subtitle": "250 copy-ready AI portrait prompts for girls", "category": "Self Growth", "tags": ["AI", "portrait photography", "prompts", "girls", "cinematic"], "price": 99, "mrp": 249, "pages": 274, "format": "Interactive ebook", "language": "English", "badges": ["new"], "releasedAt": "2026-12-18", "folder": "BOOK-2", "cover": "images/editions/250.jpg", "gallery": ["images/editions/hero.jpg", "images/editions/ten.jpg", "images/editions/duo1.jpg", "images/editions/duo2.jpg", "images/editions/guide.png"], "preview": ["images/editions/ten.jpg", "images/editions/duo1.jpg", "images/editions/duo2.jpg"], "description": "Choose a look, copy the prompt and add your photo. Try bridal portraits, street fashion, sports and fantasy scenes.", "learn": ["Use a reference photo", "Choose a style", "Copy and adapt each prompt"], "chapters": [{"title": "Portrait gallery", "subtitle": "250 looks"}], "faq": [{"q": "How do I read it?", "a": "Sign in with your checkout email and open My Shelf. Copy the complete prompt under each portrait."}, {"q": "Is this the 25-prompt book?", "a": "This separate edition includes 250 different prompts across 274 pages."}], "url": "250-cinematic-portrait-prompts/", "isReal": true, "sampleUrl": "", "fileUrl": ""}};
   cookbook.url='the-cookbook-99-recipes/';
   portraitBook.url='25-ai-prompts-for-cinematic-portraits/';
   toolkitBook.url='the-ai-toolkit/';
   cookbook.folder = 'BOOK-1';
 
   w.Bookivo.Data = w.Bookivo.Data || {};
-  w.Bookivo.Data.books = [cookbook, portraitBook, toolkitBook, moneyBook, yourselfBook, businessBook];
+  w.Bookivo.Data.books = [cookbook, collection, portraitBook, toolkitBook, moneyBook, yourselfBook, businessBook];
 })(window);

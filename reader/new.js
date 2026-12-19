@@ -119,7 +119,7 @@ window.startBookivoReader = function (reader) {
         // COPY PROMPT button lives ON the page (pages 5-29 only) so it sits in
         // the same spot on every page and turns with the page when flipped.
         const pageNumber = idx + 1;
-        if (reader.promptsEnabled && pageNumber >= 5 && pageNumber <= 29) {
+        if (reader.promptsEnabled && pageNumber >= reader.firstPrompt && pageNumber <= reader.lastPrompt) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'copy-prompt-btn';
@@ -218,7 +218,7 @@ window.startBookivoReader = function (reader) {
     function getColorsForPage(pageNumber) {
         if (pageNumber === 1) return COLOR_WHITE;
         if (pageNumber >= 2 && pageNumber <= 4) return COLOR_BROWN;
-        if (reader.promptsEnabled && pageNumber >= 5 && pageNumber <= 29) return COLOR_CREAM;
+        if (reader.promptsEnabled && pageNumber >= reader.firstPrompt && pageNumber <= reader.lastPrompt) return COLOR_CREAM;
         if (pageNumber === 30) return COLOR_BROWN;
         return COLOR_WHITE;
     }
