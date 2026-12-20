@@ -14,9 +14,9 @@
         <img src="${b.cover}" alt="">
         <span><strong>${b.title.split(':')[0]}</strong><span>${goals[i]}</span>
         <small>${b.pages} pages · Downloadable PDF</small>
-        <em>30-min Hindi audio summary · ₹19 · Coming soon</em></span>
-        <b>${b.mrp>b.price?'<del>₹'+b.mrp+'</del> ':''}₹${b.price}</b></label>`).join('')}
-      <p class="ms-note">Read online or download your PDFs from My Shelf after payment. Audio summaries are coming soon and won’t be charged today.</p></section>
+        </span>
+        <b>${b.mrp>b.price?'<del>₹'+b.mrp+'</del> ':''}₹${b.price}</b></label><div data-audio-for="${b.id}"></div>`).join('')}
+      <p class="ms-note">Read online or download your PDFs from My Shelf after payment. Optional Hindi audio summaries are sold separately for ₹19 each. Sign in to buy and listen.</p></section>
       <aside class="ms-bill"><h2>Order summary</h2><div aria-live="polite" id="msTotals"></div>
       <button class="btn btn-primary" id="msBuy"></button><small>Secure checkout with Cashfree</small></aside></div>
       <section class="bundle-info"><h2>All seven ebooks · ₹699</h2>
@@ -24,6 +24,7 @@
       <p class="bundle-alert">Limited-time offer. Prices may change without notice.</p>`;
     const inputs=[...root.querySelectorAll('.ms-line input')],buy=root.querySelector('#msBuy'),totals=root.querySelector('#msTotals');
 
+    root.querySelectorAll('[data-audio-for]').forEach(host=>B.Audio.mount(host,host.dataset.audioFor));
     const selection=()=>books.filter((_,i)=>inputs[i].checked);
     function render(){
       const items=selection(),n=items.length,full=B.Pricing.fullSeries(items);
@@ -31,9 +32,7 @@
       const {subtotal,total,discountTotal:saved}=B.Pricing.calculateOrder({items,mode:'coupon',couponCode:applied?'MASTER_SERIES':''});
       const avg=value=>!n?'—':(value%n?'≈ ':'')+'₹'+Math.round(value/n);
       root.querySelector('.ms-jump').textContent=n+' selected · ₹'+total+(saved?' · Save ₹'+saved:'')+' · Review ↓';
-      root.querySelectorAll('.ms-line em').forEach(el=>{
-        el.textContent='30-min audio summary · ₹19 · Coming soon';
-      });
+
       const row=(name,value)=>`<div class="ms-row"><span>${name}</span><b>${value}</b></div>`;
       totals.innerHTML=row(n+' of 7 selected','₹'+subtotal)+
         (full?`<div class="ms-code"><b>MASTER_SERIES</b> Applied</div>

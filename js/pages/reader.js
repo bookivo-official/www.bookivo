@@ -16,6 +16,29 @@
       root.querySelector('a').href=local.url || 'books.html';return;
     }
     const book=entry.book, bucket=B.supabase.storage.from('bookivo-private-books');
+    if(local.audio){
+      const esc=B.Dom.escapeHTML;
+      root.innerHTML=`<section style="margin:4vh auto;max-width:560px;padding:22px;text-align:center;background:white;color:#102445;border-radius:22px">
+        <a href="my-books.html">← My Shelf</a>
+        <img style="display:block;width:155px;margin:20px auto;border-radius:9px" src="${esc(local.cover)}" alt="">
+        <h1 style="font-size:28px;line-height:1.2">${esc(local.title)}</h1>
+        <p>Hindi · 30 min · MP3</p><audio controls preload="metadata" style="width:100%;margin:16px 0"></audio>
+        <p role="status">Loading your audio…</p><a class="btn btn-primary" hidden>Download MP3</a></section>`;
+      const player=root.querySelector('audio'),status=root.querySelector('[role=status]'),link=root.querySelector('[download],a.btn');
+      const key='bv_position_'+B.AuthStore.get().id+'_'+id;
+      const fail=()=>{status.textContent='Unable to load this recording. ';const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>location.reload();status.append(retry);};
+      try{
+        const blob=await B.Api.orders.result(bucket.download(book.storage_prefix+'/summary.mp3'));
+        const url=URL.createObjectURL(blob);
+        player.onloadedmetadata=()=>{status.textContent='';const pos=Number(localStorage.getItem(key));if(pos>0&&pos<player.duration)player.currentTime=pos;};
+        player.ontimeupdate=()=>{if(player.currentTime>0)localStorage.setItem(key,String(Math.floor(player.currentTime)));};
+        player.onended=()=>localStorage.removeItem(key);
+        player.onerror=fail;player.src=url;
+        link.href=url;link.download=local.slug+'.mp3';link.hidden=false;
+        window.addEventListener('pagehide',e=>{player.pause();if(!e.persisted)URL.revokeObjectURL(url);});
+      }catch{fail();}
+      return;
+    }
     root.innerHTML=`<section class="library-reader"><header><a href="my-books.html">← My Shelf</a><strong>${B.Dom.escapeHTML(book.title)}</strong><button data-unread>Mark unread</button><button data-finish hidden>Mark finished</button></header><p role="status" data-save></p><div data-stage></div></section>`;
     const note=root.querySelector('[data-save]'), finish=root.querySelector('[data-finish]');
     if(guest){

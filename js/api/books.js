@@ -19,6 +19,38 @@
     const book=books.find(b=>b.id===(i?'book-'+(i+1):'cookbook'));
     book.tags=[...new Set([...(book.tags||[]),...terms.split(' ')])];
   }
+  // Audio products are separate entitlements, never part of the ebook catalogue.
+  const B=w.Bookivo;
+  const audioBooks=B.Pricing.seriesIds.map(id=>{
+    const parent=books.find(b=>b.id===id);
+    return {id:id.replace('book-','audio-'),parent:id,slug:parent.slug+'-hindi-audio',
+      title:parent.title+' · Hindi audio',cover:parent.cover,price:19,audio:true};
+  });
+  B.Audio={
+    async mount(host,parentId){
+      const item=audioBooks.find(a=>a.parent===parentId);
+      if(!item)return;
+      const btn=document.createElement('button');
+      btn.type='button';btn.className='bv-listen';
+      btn.innerHTML='<span>▶ &nbsp;Hindi audio summary<small>30 min · MP3 · Separate purchase</small></span><strong>Buy ₹19</strong>';
+      host.append(btn);
+      const showOwned=()=>{
+        btn.querySelector('small').textContent='30 min · On My Shelf';
+        btn.querySelector('strong').textContent='Listen →';
+        btn.onclick=()=>location.assign(new URL('read.html?book='+item.id,document.baseURI));
+      };
+      btn.onclick=async()=>{
+        if(!B.AuthStore.get()){B.Api.orders.signIn();return;}
+        btn.disabled=true;
+        try{
+          if(await B.Api.orders.owns(item.id)){showOwned();btn.onclick();return;}
+          await B.Checkout.open(item,{series:true});
+        }catch(e){B.Toast.show(e.message,'error');}
+        finally{btn.disabled=false;}
+      };
+      if(B.AuthStore.get() && await B.Api.orders.owns(item.id).catch(()=>false))showOwned();
+    }
+  };
   const words=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
   function ranked(items,q){
     const query=words(q).filter(t=>!['for','the','to','how','a','an','of','book','books','about','i','me','want','on','please'].includes(t));
@@ -32,7 +64,7 @@
   w.Bookivo.Api.books = {
     async categories() { return w.Bookivo.Data.categories.slice(); },
     async list(filters) { let list = books.filter(book => book.catalog !== false); const f = filters || {}; if (f.category) list = list.filter(b => (b.id==="book-5" && w.Bookivo.Dom.slug(f.category)==="self-care") || b.category.toLowerCase() === f.category.toLowerCase() || w.Bookivo.Dom.slug(b.category) === f.category); if (f.badge) list = list.filter(b => b.badges.includes(f.badge)); if (f.q) list = ranked(list,f.q); if (f.maxPrice) list = list.filter(b => b.price <= Number(f.maxPrice)); if (f.sort === 'price-low') list.sort((a,b) => a.price-b.price); if (f.sort === 'price-high') list.sort((a,b) => b.price-a.price); if (f.sort === 'newest') list.sort((a,b) => new Date(b.releasedAt)-new Date(a.releasedAt)); if (f.sort === 'popular') list.sort((a,b) => Number(b.badges.includes('bestseller'))-Number(a.badges.includes('bestseller'))); return list; },
-    async get(slug) { return books.find(b => b.slug === slug || b.id === slug) || null; },
+    async get(slug) { return books.find(b => b.slug === slug || b.id === slug) || audioBooks.find(b=>b.id===slug) || null; },
     async search(query) { const q = String(query || '').trim(); return q ? ranked(books.filter(b=>b.catalog!==false),q).slice(0, 6) : []; }
   };
 })(window);

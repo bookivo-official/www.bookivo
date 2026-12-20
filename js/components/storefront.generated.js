@@ -905,6 +905,38 @@
     const book=books.find(b=>b.id===(i?'book-'+(i+1):'cookbook'));
     book.tags=[...new Set([...(book.tags||[]),...terms.split(' ')])];
   }
+  // Audio products are separate entitlements, never part of the ebook catalogue.
+  const B=w.Bookivo;
+  const audioBooks=B.Pricing.seriesIds.map(id=>{
+    const parent=books.find(b=>b.id===id);
+    return {id:id.replace('book-','audio-'),parent:id,slug:parent.slug+'-hindi-audio',
+      title:parent.title+' · Hindi audio',cover:parent.cover,price:19,audio:true};
+  });
+  B.Audio={
+    async mount(host,parentId){
+      const item=audioBooks.find(a=>a.parent===parentId);
+      if(!item)return;
+      const btn=document.createElement('button');
+      btn.type='button';btn.className='bv-listen';
+      btn.innerHTML='<span>▶ &nbsp;Hindi audio summary<small>30 min · MP3 · Separate purchase</small></span><strong>Buy ₹19</strong>';
+      host.append(btn);
+      const showOwned=()=>{
+        btn.querySelector('small').textContent='30 min · On My Shelf';
+        btn.querySelector('strong').textContent='Listen →';
+        btn.onclick=()=>location.assign(new URL('read.html?book='+item.id,document.baseURI));
+      };
+      btn.onclick=async()=>{
+        if(!B.AuthStore.get()){B.Api.orders.signIn();return;}
+        btn.disabled=true;
+        try{
+          if(await B.Api.orders.owns(item.id)){showOwned();btn.onclick();return;}
+          await B.Checkout.open(item,{series:true});
+        }catch(e){B.Toast.show(e.message,'error');}
+        finally{btn.disabled=false;}
+      };
+      if(B.AuthStore.get() && await B.Api.orders.owns(item.id).catch(()=>false))showOwned();
+    }
+  };
   const words=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
   function ranked(items,q){
     const query=words(q).filter(t=>!['for','the','to','how','a','an','of','book','books','about','i','me','want','on','please'].includes(t));
@@ -918,7 +950,7 @@
   w.Bookivo.Api.books = {
     async categories() { return w.Bookivo.Data.categories.slice(); },
     async list(filters) { let list = books.filter(book => book.catalog !== false); const f = filters || {}; if (f.category) list = list.filter(b => (b.id==="book-5" && w.Bookivo.Dom.slug(f.category)==="self-care") || b.category.toLowerCase() === f.category.toLowerCase() || w.Bookivo.Dom.slug(b.category) === f.category); if (f.badge) list = list.filter(b => b.badges.includes(f.badge)); if (f.q) list = ranked(list,f.q); if (f.maxPrice) list = list.filter(b => b.price <= Number(f.maxPrice)); if (f.sort === 'price-low') list.sort((a,b) => a.price-b.price); if (f.sort === 'price-high') list.sort((a,b) => b.price-a.price); if (f.sort === 'newest') list.sort((a,b) => new Date(b.releasedAt)-new Date(a.releasedAt)); if (f.sort === 'popular') list.sort((a,b) => Number(b.badges.includes('bestseller'))-Number(a.badges.includes('bestseller'))); return list; },
-    async get(slug) { return books.find(b => b.slug === slug || b.id === slug) || null; },
+    async get(slug) { return books.find(b => b.slug === slug || b.id === slug) || audioBooks.find(b=>b.id===slug) || null; },
     async search(query) { const q = String(query || '').trim(); return q ? ranked(books.filter(b=>b.catalog!==false),q).slice(0, 6) : []; }
   };
 })(window);
@@ -1828,6 +1860,9 @@
     if(!modal)bind();const values=Array.isArray(items)?items:[items];currentItems=[];
     for(const item of values){if(!item)continue;const book=typeof item==='string'?await B.Api.books.get(item):item;if(book)currentItems.push(book);}
     if(!currentItems.length)return;
+    const audioOnly=currentItems.every(item=>item.audio);
+    if(audioOnly&&!user){B.Api.orders.signIn();return;}
+    modal.classList.toggle('audio-only',audioOnly);
     try {
       const available=await B.Api.orders.result(B.supabase.from('bv_books').select('id').in('id',currentItems.map(b=>b.id)).eq('active',true));
       if(available.length!==currentItems.length){B.Toast.show('This selection includes an ebook that is not on sale yet.','error');return;}
@@ -1839,11 +1874,11 @@
     const saved=B.Storage.read('checkout_draft',{});form.reset();form.elements.name.value=saved.name||'';form.elements.email.value=saved.email||'';form.elements.phone.value=saved.phone||'';form.elements.coupon.value=saved.coupon||'';form.elements.pages.value=saved.pages||'0';
     form.elements.email.value=user?.email||saved.email||'';
     form.elements.email.readOnly=!!user;
-    if(currentItems.every(book=>book.id==='book-4')) form.elements.coupon.value='';
+    if(audioOnly||currentItems.every(book=>book.id==='book-4')) form.elements.coupon.value='';
     form.elements.name.value=saved.name||user?.name||'';
     $('[data-checkout-error]').textContent=''; $('.checkout-submit').textContent='BUY NOW';
     const full=B.Pricing.fullSeries(currentItems);
-    const series=options?.series || full;
+    const series=audioOnly || options?.series || full;
     if(series || saved.coupon==='MASTER_SERIES')form.elements.coupon.value='';
     $('.discount-message').textContent='';
     const automatic=series ? (full ? {code:'MASTER_SERIES'} : null) : (window.bookivoSettings?.offers||[]).find(o=>o.auto && o.code!=='PARTNER_PATTERN' && currentItems.some(i=>i.id!=='book-4' && i.price*100>o.minimum && (!o.book_ids || o.book_ids.includes(i.id))));auto19=!!automatic;if(auto19){appliedCoupon=automatic.code;form.elements.coupon.value=automatic.code;modal.querySelector('[data-remove-auto]').hidden=false;$('.discount-message').textContent='Offer applied';}else modal.querySelector('[data-remove-auto]').hidden=true;
@@ -1857,6 +1892,7 @@
   async function submit(event){
     event.preventDefault();const name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),phone=form.elements.phone.value.replace(/\D/g,'');
     if(!name||!/^\S+@\S+\.\S+$/.test(email)||! /^[6-9]\d{9}$/.test(phone)){ $('[data-checkout-error]').textContent='Enter a valid email, name and 10-digit phone number.';return;}
+    if(currentItems.some(item=>item.audio)&&!B.AuthStore.get()){B.Api.orders.signIn();return;}
     if(activeMode==='pages'&&!B.AuthStore.get()){ $('[data-checkout-error]').textContent='Sign in to use Bookivo Bits.';return;}
     if(activeMode==='coupon'&&form.elements.coupon.value.trim()&&appliedCoupon!==form.elements.coupon.value.trim().toUpperCase()){B.Toast.show('Click Apply to verify your coupon before paying.','error');return;}
     const pricing=updatePricing();if(pricing.warnings.length){$('[data-checkout-error]').textContent=pricing.warnings.join(' ');return;}
