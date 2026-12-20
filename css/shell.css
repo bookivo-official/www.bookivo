@@ -402,3 +402,25 @@ body[data-page] .floating-actions :is(.chat-fab,.contact-fab){display:inline-fle
 body[data-page="book1"] .floating-actions{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 body.modal-open .floating-actions{visibility:hidden}
 }
+
+
+@media(max-width:760px){
+ body[data-page="book1"]:not(:has(#mobilePurchaseBar.visible)) .floating-actions{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+ body:has(#lightbox.open) :is(.floating-actions,#mobilePurchaseBar){display:none!important}
+ body #lightbox.open{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;background:#050a16!important;z-index:2147483600!important;padding:0!important}
+ #lightbox.open #lightboxViewport{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;display:grid;place-items:center}
+ #lightbox.open #lightboxImg{width:100%!important;height:100%!important;max-width:100vw!important;max-height:100dvh!important;object-fit:contain!important}
+ #lightbox.open :is(#lightboxClose,#lightboxPrev,#lightboxNext){z-index:5!important}
+ #pageMain[data-book-id="book-4"] .product-info .purchase-row{display:flex!important;grid-template-columns:1fr!important}
+ #pageMain[data-book-id="book-4"] #buyNowBtn,#pageMain[data-book-id="book-4"] #mpbBuyBtn,.book-card [data-claim-money]{width:100%!important;max-width:none!important;white-space:normal!important;font-size:15px!important;line-height:1.25;min-height:52px;padding:10px!important}
+ body .site-footer{max-height:80dvh;overflow:auto;padding:18px 14px 55px;font-size:12px}
+ body .site-footer .footer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;padding:0;margin:0}
+ .site-footer .footer-grid>div:first-child{grid-column:1/-1}
+ body .site-footer :is(p,small,a,.footer-bottom){font-size:12px;line-height:1.35;margin:4px 0}
+ body .site-footer h3{font-size:15px;margin:0 0 6px}
+ body .site-footer :is(.footer-author,.social-strip,.footer-bottom){padding:8px 0;margin:8px 0;gap:8px}
+ body .site-footer :is(img,.social-icons a){width:32px;height:32px}
+ body .site-footer svg{width:17px;height:17px}
+}
+
+@media(max-width:760px){#lightbox.open #lightboxViewport{position:absolute!important;inset:0!important;min-width:100vw!important;flex:none!important;padding:0!important}#lightbox.open #lightboxImg{width:100vw!important}}

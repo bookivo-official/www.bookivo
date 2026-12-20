@@ -104,17 +104,29 @@
     form.onsubmit = async event => {
       event.preventDefault();
       const text = input.value.trim();
-      if (!text || input.disabled) return;
+      if (!text || input.disabled || form.dataset.sending) return;
       input.value = '';
       storage.sessionWrite(draftKey,'');
       const owner = account;
+      form.dataset.sending='yes';
+      bubble('user',text);
+      const typing=document.createElement('div');
+      typing.className='chat-bubble chat-bubble--bot thinking';
+      typing.setAttribute('aria-label','PRIME is thinking');
+      typing.innerHTML='<i></i><i></i><i></i>';
+      messages.append(typing);
+      messages.scrollTop=messages.scrollHeight;
+      const delay=new Promise(resolve=>setTimeout(resolve,2050));
       let reply;
       try { reply = (await B.Api.chat.send(text,history,auth)).reply; }
-      catch (err) { reply = err.message; }
+      catch (err) { reply = err.message.split(/\s+/).slice(0,30).join(' ')+' 💬 🙏'; }
+      await delay;
+      delete form.dataset.sending;
+      typing.remove();
       if (owner !== account) return;
       history.push({role:'user',text},{role:'bot',text:reply});
       storage.sessionWrite('prime_messages_' + (account || 'guest'),history);
-      bubble('user',text); bubble('bot',reply);
+      bubble('bot',reply);
       messages.scrollTop = messages.scrollHeight;
       await refreshLimit();
     };

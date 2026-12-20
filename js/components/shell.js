@@ -92,8 +92,8 @@
       updateBanner();phone.addEventListener('change',()=>{group=0;updateBanner();});
       setInterval(()=>{if(!document.hidden && phone.matches)updateBanner();},5000);
     }
-    if (D.$('#shell-header')) D.$('#shell-header').innerHTML = header();
-    if (D.$('#shell-nav')) D.$('#shell-nav').innerHTML = nav();
+    if (D.$('#shell-header') && !D.$('#shell-header').firstElementChild) D.$('#shell-header').innerHTML = header();
+    if (D.$('#shell-nav') && !D.$('#shell-nav').firstElementChild) D.$('#shell-nav').innerHTML = nav();
     if (D.$('#shell-footer')) D.$('#shell-footer').innerHTML = seriesBanner() + footer(content);
     const floatingRoot = D.$('#shell-floating');
     if (floatingRoot) {

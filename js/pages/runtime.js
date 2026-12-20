@@ -31,8 +31,7 @@
           }
         },true);
         const idleChat=()=>loadChat().catch(()=>{});
-        if (window.requestIdleCallback) window.requestIdleCallback(idleChat,{timeout:500});
-        else setTimeout(idleChat,0);
+        idleChat();
         B.Checkout.init();
         B.Accordion?.init();
       }

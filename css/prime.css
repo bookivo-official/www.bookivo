@@ -59,3 +59,13 @@ button.prime-standalone{position:fixed;right:12px;bottom:calc(12px + env(safe-ar
 #chatModal{transform:none!important;transition:none!important;animation:none!important}
 body .floating-actions .chat-fab:hover,button.prime-standalone:hover{transform:none}
 @media(max-width:760px){#chatModal{width:calc(100vw - 20px);border-radius:20px}#chatModal input{font-size:16px}.floating-actions button{font-size:12px}}
+
+
+.chat-bubble--user{animation:primeSend .25s ease-out}
+@keyframes primeSend{from{opacity:0;transform:translateY(12px) scale(.95)}}
+.chat-messages .thinking{display:flex;gap:5px;align-items:center;min-height:42px;flex:none;width:fit-content}
+.thinking i{width:8px;height:8px;background:#2364ca;border-radius:50%;animation:primeThink .9s ease-in-out infinite alternate}
+.thinking i:nth-child(2){animation-delay:.18s}.thinking i:last-child{animation-delay:.36s}
+@keyframes primeThink{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.thinking i,.chat-bubble--user{animation:none}}
+
