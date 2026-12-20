@@ -424,3 +424,21 @@ body.modal-open .floating-actions{visibility:hidden}
 }
 
 @media(max-width:760px){#lightbox.open #lightboxViewport{position:absolute!important;inset:0!important;min-width:100vw!important;flex:none!important;padding:0!important}#lightbox.open #lightboxImg{width:100vw!important}}
+
+.more-books{background:#ebf5ff;color:#064fbf;border:0;border-radius:14px;font-weight:700;padding:15px;width:100%;margin-top:18px}
+@media(max-width:760px){
+ body #home-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #home-categories .category-card{min-height:0;padding:16px 10px}
+ #home-categories .category-card :is(p,span){display:none}
+ #home-categories h3{margin:0;font-size:20px}
+ body:has(.mobile-purchase-bar.visible) .floating-actions{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+ body .book-page .mobile-purchase-bar.visible{bottom:calc(62px + env(safe-area-inset-bottom))!important}
+ body .site-footer .footer-author img{width:56px;height:56px}
+ body .site-footer .footer-author strong{font-size:18px}
+ body .site-footer .footer-author small{display:none}
+ body .site-footer .social-strip{display:grid;justify-items:center;text-align:center}
+ body .site-footer .social-icons{display:flex;justify-content:center;gap:6px}
+ body .site-footer .social-icons a{width:39px;height:39px}
+ body:has(#contactModal.is-open) .floating-actions{visibility:visible;z-index:999999}
+}
+@media(max-width:760px){body[data-page="home"] section:has(>#home-new),body[data-page="home"] section:has(>#home-bestsellers){display:none}}

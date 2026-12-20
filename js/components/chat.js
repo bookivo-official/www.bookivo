@@ -78,12 +78,16 @@
       input.disabled = form.querySelector('button').disabled = left <= 0;
     }
     function show(open) {
+      if(open && innerWidth<=760 && document.querySelector('#contactModal.is-open'))B.Modal.close('contactModal');
       panel.hidden = !open;
       launcher.setAttribute('aria-expanded',String(open));
       if (open) { position(); messages.scrollTop = messages.scrollHeight; void refreshLimit().catch(()=>{ panel.querySelector('.chat-limit').textContent='Unable to check availability. Please try again.'; }); }
     }
     function restore() { if (!ready) return; restoreConversation(); show(storage.sessionRead('prime_open',false)); }
     document.addEventListener('click',event=>{
+      if(innerWidth<=760 && event.target.closest('[data-contact-open]')){
+        storage.sessionWrite('prime_open',false);show(false);
+      }
       if (ready && event.target.closest('[data-chat-open]')) {
         storage.sessionWrite('prime_open',true);
         show(true);
@@ -100,6 +104,7 @@
       const choice = event.target.closest('button');
       if (choice) { input.value = choice.textContent; form.requestSubmit(); }
     };
+    w.addEventListener('pagehide',()=>{if(draftKey)storage.sessionWrite(draftKey,input.value)});
     input.oninput = () => storage.sessionWrite(draftKey,input.value);
     form.onsubmit = async event => {
       event.preventDefault();
