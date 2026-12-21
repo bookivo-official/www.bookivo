@@ -1,11 +1,8 @@
 
 .spotlight .offer{display:block;padding:0;overflow:hidden;border-radius:16px}.spotlight .offer img{width:100%;display:block;aspect-ratio:16/9;transition:filter .2s}.spotlight .offer:hover img{filter:brightness(1.08)}
 .spotlight .end{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:linear-gradient(#ffe8ac,#ffbe60);color:#18152c;font:bold 2.55cqw/1 Segoe UI;padding:1.15cqw 3cqw;white-space:nowrap;box-shadow:0 2px #965d1c}.spotlight .end:hover{filter:brightness(1.1)}.spotlight .end:after{content:'';position:absolute;inset:-9px}
-.spotlight nav{align-items:center;gap:4px;justify-content:center;position:relative;background:#101f38;border-radius:28px;padding:4px}.spotlight nav button{display:grid;place-items:center;background:transparent;color:white;width:38px;height:38px;padding:0}.spotlight nav button:hover{background:#ffffff24}.spotlight nav svg{width:20px;height:20px}.spotlight nav .dot{width:26px}.spotlight nav .dot:before{content:'';height:8px;width:8px;background:#8698b1;border-radius:7px}.spotlight nav [aria-current=true]:before{width:22px;background:#ffd386}.spotlight nav button:first-child{margin-right:auto}.spotlight nav button:last-child{margin-left:auto}.spotlight button:focus-visible,.spotlight a:focus-visible{outline:3px solid #339bff}
 .showcase{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(16px,2vw,32px);margin:26px auto}
 .spotlight video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#07152c}
-.spotlight nav{display:flex;margin-top:10px}
-.spotlight button{border:none;cursor:pointer;border-radius:50%}
 .spotlight .end[hidden]{display:none}
 .spotlight .end{white-space:nowrap;text-decoration:none}
 .picks{display:grid;gap:16px;grid-template-rows:1fr 1fr}
@@ -21,3 +18,25 @@
 @media(max-width:710px){.showcase{margin:14px auto}.picks{grid-template-columns:1fr;gap:12px}.picks img{width:24%}.picks p{margin:6px 0}.spotlight .end{font-size:3.2cqw;bottom:3%}}
 
 .spotlight .end{border-radius:99px}.spotlight .end:hover{color:#18152c}.spotlight .end:focus-visible{outline:3px solid white}
+.spotlight nav{position:absolute;inset:0;pointer-events:none;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 7% 0 0;background:none;border:none}
+.spotlight nav button{pointer-events:auto;display:grid;place-items:center;position:absolute;width:clamp(36px,4cqw,42px);height:clamp(36px,4cqw,42px);background:transparent;color:white;border:0;border-radius:50%;padding:0;cursor:pointer;}
+.spotlight nav button[hidden]{display:none}
+.spotlight nav button:hover{color:#ffdc94}
+.spotlight nav svg{width:18px;height:18px;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 1px #0008)}
+.spotlight nav button:first-child{bottom:1%;left:1%}
+.spotlight nav button:last-child{bottom:1%;right:1%}
+.spotlight nav button:nth-child(2){top:50%;left:1%;transform:translateY(-50%)}
+.spotlight nav button:nth-last-child(2){top:50%;right:1%;transform:translateY(-50%)}
+.spotlight nav .dot{position:static;width:22px;height:9%;border:0;background:none;backdrop-filter:none}
+.spotlight nav .dot:before{content:'';width:7px;height:7px;border-radius:8px;background:#fff9;box-shadow:0 0 4px #0009}
+.spotlight nav .dot[aria-current=true]:before{width:16px;background:#ffcf79}
+.spotlight button:focus-visible,.spotlight a:focus-visible{outline:3px solid white;outline-offset:-3px}
+@container(max-width:730px){
+ .spotlight nav button:nth-child(2),.spotlight nav button:nth-last-child(2){display:none}
+ .spotlight nav{padding-right:13%}
+ .spotlight nav .dot{width:15px;height:20%}
+ .spotlight nav .dot:before{width:5px;height:5px}
+ .spotlight nav .dot[aria-current=true]:before{width:12px}
+}
+
+.spotlight nav button:first-child path{fill:currentColor;stroke-width:1}
