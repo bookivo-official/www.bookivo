@@ -230,15 +230,15 @@ Deno.serve(async request=>{
       const ord=await readOrder(body.id,user.id);
       requireValue(ord.status==="paid",403,"Payment has not been confirmed.");
       const rows=await database("bv_library?user_id=eq."+user.id+"&order_id=eq."+ord.id+"&revoked_at=is.null&select=book_id,last_page,reading_status,purchased_at");
-      const pdfBooks=await database("bv_books?id=in.(book-3,book-4,book-5,book-6,book-8,book-9,book-10,book-11,book-12)&select=id,storage_prefix");
+      const pdfBooks=await database("bv_books?id=in.(book-3,book-4,book-5,book-6,book-8,book-9,book-10,book-11,book-12,audio-5,audio-6,audio-8,audio-9,audio-10,audio-11,audio-12)&select=id,storage_prefix");
       const files=Object.fromEntries(pdfBooks.map((b:any)=>[b.id,b.storage_prefix]));
       const eligible=rows.filter((r:any)=>Object.hasOwn(files,r.book_id));
       if(!body.book)return response({rows:eligible});
       requireValue(eligible.some((r:any)=>r.book_id===body.book),403,"This ebook is not in this purchase.");
-      const signed=await fetch(db+"/storage/v1/object/sign/bookivo-private-books/"+files[body.book]+"/book.pdf",{
+      const signed=await fetch(db+"/storage/v1/object/sign/bookivo-private-books/"+files[body.book]+(body.book.startsWith("audio-")?"/summary.mp3":"/book.pdf"),{
         method:"POST",headers:{apikey:admin,Authorization:"Bearer "+admin,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:120})
       });
-      requireValue(signed.ok,503,"Could not prepare this PDF.");
+      requireValue(signed.ok,503,"Could not prepare this file.");
       const {signedURL}=await signed.json();
       return response({url:db+"/storage/v1"+signedURL});
     }
@@ -278,7 +278,7 @@ Deno.serve(async request=>{
     if(paymentMode()==="sandbox")requireValue(env("BOOKIVO_SANDBOX_TESTERS").split(",").map(s=>s.trim()).includes(user.id),403,"Checkout is currently open to sandbox testers.");
     requireValue(uuid.test(body.id) && Array.isArray(body.books) && body.books.length>0 && body.books.length<=20 &&
       body.books.every((s:unknown)=>typeof s==="string" && /^[a-z0-9-]{1,80}$/.test(s)) &&
-      /^[6-9]\d{9}$/.test(body.phone) && typeof body.name==="string" && body.name.trim().length>0 && body.name.length<=100 &&
+      (body.phone==null || body.phone==="" || (typeof body.phone==="string" && /^[6-9]\d{9}$/.test(body.phone))) && typeof body.name==="string" && body.name.trim().length>0 && body.name.length<=100 &&
       Number.isSafeInteger(body.expectedAmount) && body.expectedAmount>=0 && Number.isInteger(body.bits) && body.bits>=0 && body.bits<=100000 && typeof body.coupon==="string" && body.coupon.length<=32,400,"Check your order details.");
     const ord=await database("rpc/bv_prepare",{p_user:user.id,p_id:body.id,p_books:body.books,p_coupon:body.coupon.toUpperCase(),p_bits:body.bits,p_expected:body.expectedAmount});
     if(guest)requireValue(ord.id===body.id,409,"This payment session has ended.");
@@ -298,7 +298,7 @@ Deno.serve(async request=>{
     // BOOKIVO accepts resumes for 15 minutes. Allow for transit and clock skew at creation.
     const gatewayExpiry=new Date(Date.now()+16*60_000+19_800_000).toISOString().slice(0,19)+"+05:30";
     const cf=existing || await cashfree("/orders",{order_id:ord.id,order_expiry_time:gatewayExpiry,order_currency:"INR",order_amount:ord.amount/100,
-      customer_details:{customer_id:user.id,customer_name:body.name.trim(),customer_email:user.email,customer_phone:body.phone},
+      customer_details:{customer_id:user.id,customer_name:body.name.trim(),customer_email:user.email,customer_phone:body.phone || "0000000000"},
       order_meta:{return_url:site+"/thankyou.html?order_id="+ord.id,notify_url:db+"/functions/v1/bookivo-store/webhook"}},ord.id);
     requireValue(cf.order_id===ord.id && cf.payment_session_id,502,"Payment session unavailable.");
     return response({id:ord.id,session:cf.payment_session_id,mode:paymentMode(),expiresAt});

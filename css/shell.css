@@ -449,3 +449,18 @@ body.modal-open .floating-actions{visibility:hidden}
 .bv-listen strong{white-space:nowrap;border-radius:24px;background:linear-gradient(115deg,#086cc7,#193eae);color:white;padding:8px 14px;font-size:14px}
 [data-audio-for] .bv-listen{margin:0 0 16px;padding:9px 14px}
 #checkoutModal.audio-only :is(.checkout-discount-links,.coupon-row,.pages-input,.pages-explainer,.discount-message,[data-remove-auto]){display:none!important}
+
+#checkoutModal .checkout-card{border-radius:26px!important;clip-path:inset(0 round 26px);scrollbar-width:none;overscroll-behavior:contain}
+#checkoutModal .checkout-card::-webkit-scrollbar{display:none}
+#checkoutModal .bits-header,#checkoutModal .audio-gift{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#checkoutModal .bits-header>span{border-radius:18px;color:#17449b;background:#e1edff;padding:4px 10px;font-size:13px;white-space:nowrap}
+#checkoutModal [data-audio-options]{background:#f2f7ff;border:1px solid #cddff8;padding:14px;border-radius:15px;color:#11346d;font-size:14px}
+#checkoutModal .audio-choice{display:flex;align-items:center;gap:12px;padding:12px 0 0;margin:10px 0 0;border-top:1px solid #dbe6f6;cursor:pointer}
+#checkoutModal .audio-choice input{appearance:auto;width:19px;height:19px;min-height:0;flex:none;padding:0;margin:0;accent-color:#194fc6}
+#checkoutModal .audio-choice b{margin-left:auto;white-space:nowrap;color:#1648ac}
+#checkoutModal [data-audio-options] small{display:block;font-size:12px;color:#556886;font-weight:500}
+#checkoutModal .audio-gift strong,.audio-free,[data-audio-for] .bv-listen:disabled strong{color:#087441;background:#e0f8ea;border-radius:16px;padding:5px 10px}
+[data-audio-for] .bv-listen:disabled{opacity:1;cursor:default}
+.audio-gift del,.bv-listen:disabled del{color:#576778;font-size:12px;margin-right:4px}
+#pageMain .btn[data-account-logout]{margin-top:20px;color:#b42332;border:1px solid #f6afb5;background:#fff1f2}
+#pageMain .btn[data-account-logout]:is(:hover,:focus-visible){background:#dc182c;color:white;border-color:#dc182c}

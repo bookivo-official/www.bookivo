@@ -25,10 +25,16 @@
         <p>Hindi · 30 min · MP3</p><audio controls preload="metadata" style="width:100%;margin:16px 0"></audio>
         <p role="status">Loading your audio…</p><a class="btn btn-primary" hidden>Download MP3</a></section>`;
       const player=root.querySelector('audio'),status=root.querySelector('[role=status]'),link=root.querySelector('[download],a.btn');
-      const key='bv_position_'+B.AuthStore.get().id+'_'+id;
+      const key='bv_position_'+(guest?B.Api.orders.guestAccess().id:B.AuthStore.get().id)+'_'+id;
       const fail=()=>{status.textContent='Unable to load this recording. ';const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>location.reload();status.append(retry);};
       try{
-        const blob=await B.Api.orders.result(bucket.download(book.storage_prefix+'/summary.mp3'));
+        let blob;
+        if(guest){
+          const signed=await B.Api.orders.action('guest-library',B.Api.orders.guestAccess(id));
+          const response=await fetch(signed.url);
+          if(!response.ok)throw new Error('Audio unavailable');
+          blob=await response.blob();
+        }else blob=await B.Api.orders.result(bucket.download(book.storage_prefix+'/summary.mp3'));
         const url=URL.createObjectURL(blob);
         player.onloadedmetadata=()=>{status.textContent='';const pos=Number(localStorage.getItem(key));if(pos>0&&pos<player.duration)player.currentTime=pos;};
         player.ontimeupdate=()=>{if(player.currentTime>0)localStorage.setItem(key,String(Math.floor(player.currentTime)));};

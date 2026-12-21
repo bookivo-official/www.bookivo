@@ -35,6 +35,7 @@
       btn.innerHTML='<span>▶ &nbsp;Hindi audio summary<small>30 min · MP3 · Separate purchase</small></span><strong>Buy ₹19</strong>';
       host.append(btn);
       const showOwned=()=>{
+        btn.dataset.owned='true';btn.disabled=false;
         btn.querySelector('small').textContent='30 min · On My Shelf';
         btn.querySelector('strong').textContent='Listen →';
         btn.onclick=()=>location.assign(new URL('read.html?book='+item.id,document.baseURI));

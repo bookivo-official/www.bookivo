@@ -1,22 +1,46 @@
 'use strict';
 (function (w) {
   const B=w.Bookivo;
-  let modal,form,currentItems=[],activeMode='pages',auto19=false,appliedCoupon='';
+  let modal,form,currentItems=[],activeMode='coupon',auto19=false,appliedCoupon='';
   const $=selector=>modal&&modal.querySelector(selector);
   const nowIST=()=>new Date();
   const maxPageDiscount=()=>currentItems.reduce((sum,book)=>sum+(book.price>99?Math.floor(book.price*.20):0),0);
   function draft(){return{name:form.elements.name.value,email:form.elements.email.value,phone:form.elements.phone.value,coupon:form.elements.coupon.value,pages:form.elements.pages.value,mode:activeMode};}
   function saveDraft(){B.Storage.write('checkout_draft',draft());}
   function setMode(mode){activeMode=mode;const coupon=$('[data-select-discount="coupon"]'),pages=$('[data-select-discount="pages"]');coupon.setAttribute('aria-pressed',String(mode==='coupon'));pages.setAttribute('aria-pressed',String(mode==='pages'));coupon.classList.toggle('is-selected',mode==='coupon');pages.classList.toggle('is-selected',mode==='pages');$('.coupon-row').hidden=mode!=='coupon';$('.pages-input').hidden=mode!=='pages';if(mode!=='coupon'&&form.elements.coupon.value!=='TODAY_IS_19')$('.discount-message').textContent='';updatePricing();saveDraft();}
+  function selectedAudio(){
+    return [...form.querySelectorAll('[data-audio-options] input:checked')].map(input=>input.value);
+  }
+  async function renderAudio(user,bundle){
+    const host=$('[data-audio-options]');
+    host.hidden=true;
+    host.replaceChildren();
+    const eligible=currentItems.filter(b=>B.Pricing.seriesIds.includes(b.id));
+    if(!eligible.length)return;
+    if(bundle){
+      host.innerHTML='<div class="audio-gift"><span>All 7 Hindi audio summaries<small>Included with the ₹699 bundle</small></span><strong><del>₹133</del> Free</strong></div>';
+    }else{
+      const owned=user?await B.Api.orders.library():[];
+      const choices=eligible.filter(b=>!owned.some(row=>row.book_id===b.id.replace('book-','audio-')));
+      if(!choices.length)return;
+      host.innerHTML='<strong>Add Hindi audio · Optional</strong>'+choices.map(b=>
+        '<label class="audio-choice"><input type="checkbox" value="'+b.id.replace('book-','audio-')+'"><span>'+
+        B.Dom.escapeHTML(b.title.split(':')[0])+'<small>30 min summary · MP3</small></span><b>+₹19</b></label>').join('');
+    }
+    host.hidden=false;
+  }
   function updatePricing(){
     if(!form||!currentItems.length)return;
     const balance=B.PagesStore.get(),signedIn=!!B.AuthStore.get();
     $('[data-checkout-balance]').textContent=String(balance);
     const allowed=Math.min(balance,maxPageDiscount());
     $('[data-select-discount="pages"]').disabled=!signedIn||auto19;
-    form.elements.pages.disabled=!signedIn||auto19||allowed<=0;
+    form.elements.pages.disabled=activeMode!=='pages'||!signedIn||auto19||allowed<=0;
     form.elements.pages.max=String(allowed);
     const result=B.Pricing.calculateOrder({items:currentItems,mode:activeMode,couponCode:appliedCoupon,pagesBalance:balance,pagesToUse:form.elements.pages.value,nowIST:nowIST()});
+    const audioCost=selectedAudio().length*19;
+    result.subtotal+=audioCost;
+    result.total+=audioCost;
     $('[data-subtotal]').textContent=B.Format.rupees(result.subtotal);
     $('[data-discount-total]').textContent='−'+B.Format.rupees(result.discountTotal);
     $('[data-grand-total]').textContent=B.Format.rupees(result.total);
@@ -31,7 +55,7 @@
     if(result.warnings.length){$('.discount-message').textContent=result.warnings[0];$('.discount-message').classList.remove('is-success');}
     B._lastPricing=result;return result;
   }
-  function updateButton(){const name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),phone=form.elements.phone.value.replace(/\D/g,'');$('.checkout-submit').disabled=!(name&&/^\S+@\S+\.\S+$/.test(email)&&/^[6-9]\d{9}$/.test(phone));}
+  function updateButton(){const name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),phone=form.elements.phone.value.trim();$('.checkout-submit').disabled=!(name&&/^\S+@\S+\.\S+$/.test(email)&&(!phone||/^[6-9]\d{9}$/.test(phone)));}
   function bind(){
     modal=document.getElementById('checkoutModal');if(!modal)return;form=modal.querySelector('[data-checkout-form]');
     form.addEventListener('input',event=>{if(event.target.name==='coupon'){appliedCoupon='';auto19=false;modal.querySelector('[data-remove-auto]').hidden=true;}updateButton();updatePricing();saveDraft();});
@@ -68,7 +92,7 @@
     const title=currentItems.length===1?`${currentItems[0].title} · 1 copy`:`${currentItems.length} ebooks`;
     modal.querySelector('[data-checkout-subtitle]').textContent=title;
     const list=modal.querySelector('[data-checkout-items]');list.querySelector('summary').textContent=`View ${currentItems.length} ebooks`;list.querySelector('ul').innerHTML=currentItems.map(book=>`<li>${B.Dom.escapeHTML(book.title)} · ${B.Format.rupees(book.price)}</li>`).join('');list.hidden=currentItems.length<2;
-    const saved=B.Storage.read('checkout_draft',{});form.reset();form.elements.name.value=saved.name||'';form.elements.email.value=saved.email||'';form.elements.phone.value=saved.phone||'';form.elements.coupon.value=saved.coupon||'';form.elements.pages.value=saved.pages||'0';
+    const saved=B.Storage.read('checkout_draft',{});form.reset();form.elements.name.value=saved.name||'';form.elements.email.value=saved.email||'';form.elements.phone.value=saved.phone||'';form.elements.coupon.value='';form.elements.pages.value=saved.pages||'0';
     form.elements.email.value=user?.email||saved.email||'';
     form.elements.email.readOnly=!!user;
     if(audioOnly||currentItems.every(book=>book.id==='book-4')) form.elements.coupon.value='';
@@ -82,13 +106,16 @@
     form.elements.coupon.readOnly=full;
     $('[data-apply-coupon]').hidden=full;
     if(full)$('[data-remove-auto]').hidden=true;
-    setMode(auto19?'coupon':B.AuthStore.get()?'pages':'coupon');if(saved.pages&&!auto19)form.elements.pages.value=saved.pages;
+    try{await renderAudio(user,full && currentItems.length===7);}
+    catch{B.Toast.show('Could not check your audio purchases. Please try again.','error');return;}
+    setMode('coupon');
+    modal.querySelector('.checkout-card').scrollTop=0;
     const selected=!series && sessionStorage.getItem('bv_selected_coupon');if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
     updateButton();B.Track.event('InitiateCheckout',{content_ids:currentItems.map(book=>book.id),value:B._lastPricing.total,currency:'INR'});B.Modal.open(modal);
   }
   async function submit(event){
-    event.preventDefault();const name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),phone=form.elements.phone.value.replace(/\D/g,'');
-    if(!name||!/^\S+@\S+\.\S+$/.test(email)||! /^[6-9]\d{9}$/.test(phone)){ $('[data-checkout-error]').textContent='Enter a valid email, name and 10-digit phone number.';return;}
+    event.preventDefault();const name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),phone=form.elements.phone.value.trim();
+    if(!name||!/^\S+@\S+\.\S+$/.test(email)||(phone&&!/^[6-9]\d{9}$/.test(phone))){ $('[data-checkout-error]').textContent='Check your name and email. Leave phone blank or enter a valid 10-digit mobile number.';return;}
     if(currentItems.some(item=>item.audio)&&!B.AuthStore.get()){B.Api.orders.signIn();return;}
     if(activeMode==='pages'&&!B.AuthStore.get()){ $('[data-checkout-error]').textContent='Sign in to use Bookivo Bits.';return;}
     if(activeMode==='coupon'&&form.elements.coupon.value.trim()&&appliedCoupon!==form.elements.coupon.value.trim().toUpperCase()){B.Toast.show('Click Apply to verify your coupon before paying.','error');return;}
@@ -96,7 +123,7 @@
     $('.checkout-submit').disabled=true;$('.checkout-submit').textContent='Creating secure checkout…';
     let gatewayOpened=false,canResume=false;
     try {
-      const details = {visitor:localStorage.bv_visitor,source:sessionStorage.bv_source,device:matchMedia('(max-width:760px)').matches?'Mobile':'Desktop',name,email,phone,books:currentItems.map(book=>book.id).sort(),
+      const details = {visitor:localStorage.bv_visitor,source:sessionStorage.bv_source,device:matchMedia('(max-width:760px)').matches?'Mobile':'Desktop',name,email,phone,books:currentItems.map(book=>book.id).concat(selectedAudio()).sort(),
         bits:activeMode==='pages'?pricing.pagesUsed:0, coupon:activeMode==='coupon'?appliedCoupon:'',
         expectedAmount:Math.round(pricing.total*100)};
       const result=await B.Api.orders.createOrder(details);

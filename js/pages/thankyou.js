@@ -5,9 +5,9 @@
     async function success(order){const user=B.AuthStore.get();const items=order.items||[];const amount=order.pricing?order.pricing.total:items.reduce((s,x)=>s+x.price,0);const successPanel=root.querySelector('[data-state="success"]');
       successPanel.innerHTML='<h1>Your books are on My Shelf</h1><p>Payment confirmed · '+B.Format.rupees(amount)+'</p><p>Order '+B.Dom.escapeHTML(order.orderId)+'</p><a class="btn btn-primary" href="my-books.html">Open My Shelf</a>';
       const books=(await Promise.all(items.map(i=>B.Api.books.get(i.id)))).filter(Boolean);
-      if(order.guest && books.some(b=>b.pdf)){
+      if(order.guest && books.some(b=>b.pdf||b.audio)){
         sessionStorage.setItem('bv_pdf_order',order.orderId);
-        successPanel.querySelector('p').append(' · Open your PDFs here. For access later, sign in with your checkout email.');
+        successPanel.querySelector('p').append(' · Open your purchases here. For access later, sign in with your checkout email.');
       }else if(order.guest)successPanel.querySelector('p').append(' · Sign in with your checkout email to read.');
       for(const book of books){
         const row=document.createElement('article');

@@ -6,7 +6,7 @@
     const root=document.getElementById('pageMain');
     root.innerHTML=`<header class="ms-head"><small>BOOKIVO &nbsp; / &nbsp; COLLECTIONS</small>
       <h1>MASTER SERIES</h1>
-      <p>Pick any three for ₹499 or less. Get all seven for ₹699.</p>
+      <p>Pick any three for ₹499 or less. Get all seven with free Hindi audio summaries for ₹699.</p>
       <a href="#msTotals" class="ms-jump"></a></header>
       <div class="ms-grid"><section><h2>Choose your ebooks</h2>
       ${books.map((b,i)=>`<label class="ms-line">
@@ -16,11 +16,11 @@
         <small>${b.pages} pages · Downloadable PDF</small>
         </span>
         <b>${b.mrp>b.price?'<del>₹'+b.mrp+'</del> ':''}₹${b.price}</b></label><div data-audio-for="${b.id}"></div>`).join('')}
-      <p class="ms-note">Read online or download your PDFs from My Shelf after payment. Optional Hindi audio summaries are sold separately for ₹19 each. Sign in to buy and listen.</p></section>
+      <p class="ms-note">Read online or download your PDFs from My Shelf after payment. Hindi audio summaries cost ₹19 each or come free with all seven ebooks.</p></section>
       <aside class="ms-bill"><h2>Order summary</h2><div aria-live="polite" id="msTotals"></div>
       <button class="btn btn-primary" id="msBuy"></button><small>Secure checkout with Cashfree</small></aside></div>
       <section class="bundle-info"><h2>All seven ebooks · ₹699</h2>
-      <p>Includes all seven <a href="https://master.bookivo.in/">online trackers</a> and a 30-minute video summary for each book when released. Videos are coming soon.</p></section>
+      <p>Includes seven free Hindi audio summaries, all seven <a href="https://master.bookivo.in/">online trackers</a> and a 30-minute video summary for each book when released. Videos are coming soon.</p></section>
       <p class="bundle-alert">Limited-time offer. Prices may change without notice.</p>`;
     const inputs=[...root.querySelectorAll('.ms-line input')],buy=root.querySelector('#msBuy'),totals=root.querySelector('#msTotals');
 
@@ -29,6 +29,13 @@
     function render(){
       const items=selection(),n=items.length,full=B.Pricing.fullSeries(items);
       const applied=full;
+      const bundle=n===7 && full;
+      root.querySelectorAll('[data-audio-for] .bv-listen').forEach(btn=>{
+        if(btn.dataset.owned)return;
+        btn.disabled=bundle;
+        btn.querySelector('small').textContent=bundle?'30 min · Included with all seven':'30 min · MP3 · Separate purchase';
+        btn.querySelector('strong').innerHTML=bundle?'<del>Buy ₹19</del> Free':'Buy ₹19';
+      });
       const {subtotal,total,discountTotal:saved}=B.Pricing.calculateOrder({items,mode:'coupon',couponCode:applied?'MASTER_SERIES':''});
       const avg=value=>!n?'—':(value%n?'≈ ':'')+'₹'+Math.round(value/n);
       root.querySelector('.ms-jump').textContent=n+' selected · ₹'+total+(saved?' · Save ₹'+saved:'')+' · Review ↓';
@@ -38,6 +45,7 @@
         (full?`<div class="ms-code"><b>MASTER_SERIES</b> Applied</div>
         ${row('Series discount','−₹'+saved)}`:
         '<p>Pick three for up to ₹499 or all seven for ₹699.</p>')+
+        (bundle?row('7 Hindi audio summaries','<span class="audio-free">Free</span>'):'')+
         row('Average price per ebook',avg(total))+row('Average saving per ebook',avg(saved))+
         `<div class="ms-pay">${saved?'<strong>You save ₹'+saved+' ('+Math.round(saved*100/subtotal)+'%)</strong>':''}<span>You pay</span><b>₹${total}</b></div>`;
       buy.disabled=!n;

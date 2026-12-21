@@ -921,6 +921,7 @@
       btn.innerHTML='<span>▶ &nbsp;Hindi audio summary<small>30 min · MP3 · Separate purchase</small></span><strong>Buy ₹19</strong>';
       host.append(btn);
       const showOwned=()=>{
+        btn.dataset.owned='true';btn.disabled=false;
         btn.querySelector('small').textContent='30 min · On My Shelf';
         btn.querySelector('strong').textContent='Listen →';
         btn.onclick=()=>location.assign(new URL('read.html?book='+item.id,document.baseURI));
@@ -1677,7 +1678,7 @@
     <div class="drawer-backdrop category-backdrop" id="categoryDrawer" hidden aria-hidden="true"><aside class="drawer category-dialog" role="dialog" aria-modal="true" aria-label="Browse categories"><button class="modal-close" data-drawer-close="categoryDrawer" aria-label="Close categories">×</button><h2>Browse categories</h2><a class="all-books-option" href="books.html"><b>All Books</b><small>Browse every ebook in the BOOKIVO library.</small></a>${categories.map(c => `<a href="category.html?slug=${D.escapeHTML(c.slug)}"><b>${D.escapeHTML(c.name)}</b><small>${D.escapeHTML(c.description)}</small></a>`).join('')}</aside></div>
     <div class="modal-backdrop signout-backdrop" id="signoutConfirm" hidden aria-hidden="true"><div class="modal-card signout-card" role="dialog" aria-modal="true" aria-labelledby="signoutTitle"><button class="modal-close" type="button" data-modal-close aria-label="Close sign out confirmation">×</button><div class="signout-emblem" aria-hidden="true">↪</div><h2 id="signoutTitle">Are you sure you want to sign out?</h2><p>You will be signed out of your BOOKIVO account.</p><div class="signout-actions"><button class="signout-cancel" type="button" data-modal-close>Cancel</button><button class="signout-confirm" type="button" data-signout-confirm>Yes, Sign Out</button></div></div></div>
     <div class="modal-backdrop" id="contactModal" hidden aria-hidden="true"><div class="modal-card bookivo-block contact-card" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle"><button class="modal-close" data-modal-close aria-label="Close">×</button><form data-contact-form><h2 id="contactModalTitle">Facing an issue?</h2><p class="contact-subtitle">Send us a message and we'll get back to you on email.</p><label>Full Name<input name="name" autocomplete="name" required maxlength="100" placeholder="e.g. Rahul Sharma"></label><label>Email Address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Issue category<select name="topic" required><option value="">Select a category</option><option>Creating Account</option><option>Bookivo Web Features</option><option>Coupons & Bits</option><option>Payment Issue</option><option>Others</option></select></label><label>Message<textarea name="message" required maxlength="1000" rows="4" placeholder="How can we help?"></textarea></label><p class="form-message" data-contact-message aria-live="polite"></p><button class="btn btn-shine contact-submit" type="submit">SEND MESSAGE</button></form></div></div>
-    <div class="modal-backdrop" id="checkoutModal" hidden aria-hidden="true"><div class="modal-card bookivo-block checkout-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><button class="modal-close" data-modal-close aria-label="Close">×</button><div data-checkout-form-wrap><h2 id="checkoutTitle">Complete your purchase</h2><p data-checkout-subtitle></p><details class="checkout-list" data-checkout-items hidden><summary>View items</summary><ul></ul></details><form data-checkout-form><label>Full Name<input name="name" autocomplete="name" required placeholder="e.g. Rahul Sharma"></label><label>Email address<input name="email" type="email" required readonly></label><button id="guestVerify" type="button" class="btn btn-secondary" hidden>Verify email</button><div id="guestCodeRow" hidden><label>Four-digit checkout code<input name="guestCode" autocomplete="one-time-code" inputmode="numeric" maxlength="4"></label><button id="guestConfirm" type="button" class="btn btn-secondary">Confirm code</button></div><label>Phone Number<input name="phone" inputmode="numeric" maxlength="10" autocomplete="tel" required placeholder="10-digit mobile number"></label><div class="checkout-discount-links"><button type="button" data-select-discount="pages" aria-pressed="false">Use Bookivo Bits</button><button type="button" data-select-discount="coupon" aria-pressed="false">I have a coupon code</button></div><p class="discount-message" data-discount-message></p><button type="button" class="text-button" data-remove-auto hidden>Remove auto-applied code</button><div class="coupon-row" hidden><label>Coupon code<input name="coupon" placeholder="ENTER COUPON CODE" maxlength="32"></label><button type="button" class="btn btn-dark" data-apply-coupon>Apply</button></div><label class="pages-input" hidden>Bookivo Bits to use (balance: <b data-checkout-balance>0</b>)<input name="pages" type="number" min="0" step="1" value="0"></label><p class="pages-explainer" data-pages-explainer></p><div class="checkout-sticky"><div class="checkout-totals"><div class="checkout-detail-total"><span>Subtotal</span><strong data-subtotal></strong></div><div class="checkout-detail-total"><span data-discount-label>Discount</span><strong data-discount-total>−₹0</strong></div><div class="checkout-grand"><span>Total</span><strong data-grand-total></strong></div></div><p class="form-message" data-checkout-error aria-live="polite"></p><button class="btn btn-shine checkout-submit" type="submit" disabled>BUY NOW</button><p class="trust-line">🔒 Secure payment powered by Cashfree</p></div></form></div></div></div><div class="modal-backdrop lightbox-backdrop" id="bookivo-lightbox" hidden aria-hidden="true"><div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Book image"><button class="modal-close" data-modal-close>×</button><button data-prev aria-label="Previous image">‹</button><img alt="Book preview"><button data-next aria-label="Next image">›</button></div></div>`;
+    <div class="modal-backdrop" id="checkoutModal" hidden aria-hidden="true"><div class="modal-card bookivo-block checkout-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><button class="modal-close" data-modal-close aria-label="Close">×</button><div data-checkout-form-wrap><h2 id="checkoutTitle">Complete your purchase</h2><p data-checkout-subtitle></p><details class="checkout-list" data-checkout-items hidden><summary>View items</summary><ul></ul></details><form data-checkout-form><label>Full Name<input name="name" autocomplete="name" required placeholder="e.g. Rahul Sharma"></label><label>Email address<input name="email" type="email" required readonly></label><button id="guestVerify" type="button" class="btn btn-secondary" hidden>Verify email</button><div id="guestCodeRow" hidden><label>Four-digit checkout code<input name="guestCode" autocomplete="one-time-code" inputmode="numeric" maxlength="4"></label><button id="guestConfirm" type="button" class="btn btn-secondary">Confirm code</button></div><label><span>Phone number <small>· Optional</small></span><input type="tel" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number"></label><div data-audio-options hidden></div><div class="checkout-discount-links"><button type="button" data-select-discount="pages" aria-pressed="false">Use Bookivo Bits</button><button type="button" data-select-discount="coupon" aria-pressed="false">I have a coupon code</button></div><p class="discount-message" data-discount-message></p><button type="button" class="text-button" data-remove-auto hidden>Remove auto-applied code</button><div class="coupon-row" hidden><label>Coupon code<input name="coupon" placeholder="ENTER COUPON CODE" maxlength="32"></label><button type="button" class="btn btn-dark" data-apply-coupon>Apply</button></div><label class="pages-input" hidden><span class="bits-header">Bookivo Bits to use <span>Balance <b data-checkout-balance>0</b></span></span><input name="pages" type="number" min="0" step="1" value="0"></label><p class="pages-explainer" data-pages-explainer></p><div class="checkout-sticky"><div class="checkout-totals"><div class="checkout-detail-total"><span>Subtotal</span><strong data-subtotal></strong></div><div class="checkout-detail-total"><span data-discount-label>Discount</span><strong data-discount-total>−₹0</strong></div><div class="checkout-grand"><span>Total</span><strong data-grand-total></strong></div></div><p class="form-message" data-checkout-error aria-live="polite"></p><button class="btn btn-shine checkout-submit" type="submit" disabled>BUY NOW</button><p class="trust-line">🔒 Secure payment powered by Cashfree</p></div></form></div></div></div><div class="modal-backdrop lightbox-backdrop" id="bookivo-lightbox" hidden aria-hidden="true"><div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Book image"><button class="modal-close" data-modal-close>×</button><button data-prev aria-label="Previous image">‹</button><img alt="Book preview"><button data-next aria-label="Next image">›</button></div></div>`;
   }
 
   function syncHeader() {
@@ -1804,22 +1805,46 @@
 'use strict';
 (function (w) {
   const B=w.Bookivo;
-  let modal,form,currentItems=[],activeMode='pages',auto19=false,appliedCoupon='';
+  let modal,form,currentItems=[],activeMode='coupon',auto19=false,appliedCoupon='';
   const $=selector=>modal&&modal.querySelector(selector);
   const nowIST=()=>new Date();
   const maxPageDiscount=()=>currentItems.reduce((sum,book)=>sum+(book.price>99?Math.floor(book.price*.20):0),0);
   function draft(){return{name:form.elements.name.value,email:form.elements.email.value,phone:form.elements.phone.value,coupon:form.elements.coupon.value,pages:form.elements.pages.value,mode:activeMode};}
   function saveDraft(){B.Storage.write('checkout_draft',draft());}
   function setMode(mode){activeMode=mode;const coupon=$('[data-select-discount="coupon"]'),pages=$('[data-select-discount="pages"]');coupon.setAttribute('aria-pressed',String(mode==='coupon'));pages.setAttribute('aria-pressed',String(mode==='pages'));coupon.classList.toggle('is-selected',mode==='coupon');pages.classList.toggle('is-selected',mode==='pages');$('.coupon-row').hidden=mode!=='coupon';$('.pages-input').hidden=mode!=='pages';if(mode!=='coupon'&&form.elements.coupon.value!=='TODAY_IS_19')$('.discount-message').textContent='';updatePricing();saveDraft();}
+  function selectedAudio(){
+    return [...form.querySelectorAll('[data-audio-options] input:checked')].map(input=>input.value);
+  }
+  async function renderAudio(user,bundle){
+    const host=$('[data-audio-options]');
+    host.hidden=true;
+    host.replaceChildren();
+    const eligible=currentItems.filter(b=>B.Pricing.seriesIds.includes(b.id));
+    if(!eligible.length)return;
+    if(bundle){
+      host.innerHTML='<div class="audio-gift"><span>All 7 Hindi audio summaries<small>Included with the ₹699 bundle</small></span><strong><del>₹133</del> Free</strong></div>';
+    }else{
+      const owned=user?await B.Api.orders.library():[];
+      const choices=eligible.filter(b=>!owned.some(row=>row.book_id===b.id.replace('book-','audio-')));
+      if(!choices.length)return;
+      host.innerHTML='<strong>Add Hindi audio · Optional</strong>'+choices.map(b=>
+        '<label class="audio-choice"><input type="checkbox" value="'+b.id.replace('book-','audio-')+'"><span>'+
+        B.Dom.escapeHTML(b.title.split(':')[0])+'<small>30 min summary · MP3</small></span><b>+₹19</b></label>').join('');
+    }
+    host.hidden=false;
+  }
   function updatePricing(){
     if(!form||!currentItems.length)return;
     const balance=B.PagesStore.get(),signedIn=!!B.AuthStore.get();
     $('[data-checkout-balance]').textContent=String(balance);
     const allowed=Math.min(balance,maxPageDiscount());
     $('[data-select-discount="pages"]').disabled=!signedIn||auto19;
-    form.elements.pages.disabled=!signedIn||auto19||allowed<=0;
+    form.elements.pages.disabled=activeMode!=='pages'||!signedIn||auto19||allowed<=0;
     form.elements.pages.max=String(allowed);
     const result=B.Pricing.calculateOrder({items:currentItems,mode:activeMode,couponCode:appliedCoupon,pagesBalance:balance,pagesToUse:form.elements.pages.value,nowIST:nowIST()});
+    const audioCost=selectedAudio().length*19;
+    result.subtotal+=audioCost;
+    result.total+=audioCost;
     $('[data-subtotal]').textContent=B.Format.rupees(result.subtotal);
     $('[data-discount-total]').textContent='−'+B.Format.rupees(result.discountTotal);
     $('[data-grand-total]').textContent=B.Format.rupees(result.total);
@@ -1834,7 +1859,7 @@
     if(result.warnings.length){$('.discount-message').textContent=result.warnings[0];$('.discount-message').classList.remove('is-success');}
     B._lastPricing=result;return result;
   }
-  function updateButton(){const name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),phone=form.elements.phone.value.replace(/\D/g,'');$('.checkout-submit').disabled=!(name&&/^\S+@\S+\.\S+$/.test(email)&&/^[6-9]\d{9}$/.test(phone));}
+  function updateButton(){const name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),phone=form.elements.phone.value.trim();$('.checkout-submit').disabled=!(name&&/^\S+@\S+\.\S+$/.test(email)&&(!phone||/^[6-9]\d{9}$/.test(phone)));}
   function bind(){
     modal=document.getElementById('checkoutModal');if(!modal)return;form=modal.querySelector('[data-checkout-form]');
     form.addEventListener('input',event=>{if(event.target.name==='coupon'){appliedCoupon='';auto19=false;modal.querySelector('[data-remove-auto]').hidden=true;}updateButton();updatePricing();saveDraft();});
@@ -1871,7 +1896,7 @@
     const title=currentItems.length===1?`${currentItems[0].title} · 1 copy`:`${currentItems.length} ebooks`;
     modal.querySelector('[data-checkout-subtitle]').textContent=title;
     const list=modal.querySelector('[data-checkout-items]');list.querySelector('summary').textContent=`View ${currentItems.length} ebooks`;list.querySelector('ul').innerHTML=currentItems.map(book=>`<li>${B.Dom.escapeHTML(book.title)} · ${B.Format.rupees(book.price)}</li>`).join('');list.hidden=currentItems.length<2;
-    const saved=B.Storage.read('checkout_draft',{});form.reset();form.elements.name.value=saved.name||'';form.elements.email.value=saved.email||'';form.elements.phone.value=saved.phone||'';form.elements.coupon.value=saved.coupon||'';form.elements.pages.value=saved.pages||'0';
+    const saved=B.Storage.read('checkout_draft',{});form.reset();form.elements.name.value=saved.name||'';form.elements.email.value=saved.email||'';form.elements.phone.value=saved.phone||'';form.elements.coupon.value='';form.elements.pages.value=saved.pages||'0';
     form.elements.email.value=user?.email||saved.email||'';
     form.elements.email.readOnly=!!user;
     if(audioOnly||currentItems.every(book=>book.id==='book-4')) form.elements.coupon.value='';
@@ -1885,13 +1910,16 @@
     form.elements.coupon.readOnly=full;
     $('[data-apply-coupon]').hidden=full;
     if(full)$('[data-remove-auto]').hidden=true;
-    setMode(auto19?'coupon':B.AuthStore.get()?'pages':'coupon');if(saved.pages&&!auto19)form.elements.pages.value=saved.pages;
+    try{await renderAudio(user,full && currentItems.length===7);}
+    catch{B.Toast.show('Could not check your audio purchases. Please try again.','error');return;}
+    setMode('coupon');
+    modal.querySelector('.checkout-card').scrollTop=0;
     const selected=!series && sessionStorage.getItem('bv_selected_coupon');if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
     updateButton();B.Track.event('InitiateCheckout',{content_ids:currentItems.map(book=>book.id),value:B._lastPricing.total,currency:'INR'});B.Modal.open(modal);
   }
   async function submit(event){
-    event.preventDefault();const name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),phone=form.elements.phone.value.replace(/\D/g,'');
-    if(!name||!/^\S+@\S+\.\S+$/.test(email)||! /^[6-9]\d{9}$/.test(phone)){ $('[data-checkout-error]').textContent='Enter a valid email, name and 10-digit phone number.';return;}
+    event.preventDefault();const name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),phone=form.elements.phone.value.trim();
+    if(!name||!/^\S+@\S+\.\S+$/.test(email)||(phone&&!/^[6-9]\d{9}$/.test(phone))){ $('[data-checkout-error]').textContent='Check your name and email. Leave phone blank or enter a valid 10-digit mobile number.';return;}
     if(currentItems.some(item=>item.audio)&&!B.AuthStore.get()){B.Api.orders.signIn();return;}
     if(activeMode==='pages'&&!B.AuthStore.get()){ $('[data-checkout-error]').textContent='Sign in to use Bookivo Bits.';return;}
     if(activeMode==='coupon'&&form.elements.coupon.value.trim()&&appliedCoupon!==form.elements.coupon.value.trim().toUpperCase()){B.Toast.show('Click Apply to verify your coupon before paying.','error');return;}
@@ -1899,7 +1927,7 @@
     $('.checkout-submit').disabled=true;$('.checkout-submit').textContent='Creating secure checkout…';
     let gatewayOpened=false,canResume=false;
     try {
-      const details = {visitor:localStorage.bv_visitor,source:sessionStorage.bv_source,device:matchMedia('(max-width:760px)').matches?'Mobile':'Desktop',name,email,phone,books:currentItems.map(book=>book.id).sort(),
+      const details = {visitor:localStorage.bv_visitor,source:sessionStorage.bv_source,device:matchMedia('(max-width:760px)').matches?'Mobile':'Desktop',name,email,phone,books:currentItems.map(book=>book.id).concat(selectedAudio()).sort(),
         bits:activeMode==='pages'?pricing.pagesUsed:0, coupon:activeMode==='coupon'?appliedCoupon:'',
         expectedAmount:Math.round(pricing.total*100)};
       const result=await B.Api.orders.createOrder(details);
