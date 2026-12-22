@@ -990,7 +990,7 @@
     return data;
   }
   async function action(action, values={}) {
-    const {data,error}=await B.supabase.functions.invoke('bookivo-store',{body:{action,...values}});
+    const {data,error}=await B.supabase.functions.invoke(values.images?.length?'bookivo-store/attachments':'bookivo-store',{body:{action,...values}});
     if(error) {
       const detail=await error.context?.json?.().catch(()=>null);
       throw new Error(detail?.error || error.message || 'Please retry.');
@@ -1398,6 +1398,38 @@
       out.scrollIntoView({block:'nearest'});
       timer=setTimeout(()=>{out.textContent='';out.classList.remove('issue-error')},2000);
     }
+    const input=form.querySelector('#supportFiles'),files=[],list=form.querySelector('.issue-files');
+    let loading=false;
+    function render(){
+      list.replaceChildren();
+      for(let i=0;i<2;i++){
+        const b=document.createElement('button');b.type='button';b.disabled=loading;
+        b.textContent=loading?'Checking...':'+ Add image';
+        if(files[i]){
+          b.innerHTML='<img alt="Attachment"><b>&times;</b>';b.ariaLabel='Remove image '+(i+1);
+          b.firstChild.src=files[i];
+          b.onclick=()=>{files.splice(i,1);render()};
+        }else b.onclick=()=>{form.querySelector('[data-file-hint]').hidden=false;input.click()};
+        list.append(b);
+      }
+    }
+    render();
+    input.onchange=async()=>{
+      const batch=Array.from(input.files);input.value='';
+      if(files.length+batch.length>2)return error('Add up to two images.');
+      loading=true;render();
+      try{
+        const pending=[];
+        for(const f of batch){
+          if(f.size>=5000000)return error('Each image must be under 5 MB.');
+          if(!(/\.png$/i.test(f.name)&&f.type==='image/png'||/\.jpe?g$/i.test(f.name)&&f.type==='image/jpeg'))return error('File not allowed. Use JPG, JPEG or PNG.');
+          const image=await createImageBitmap(f);image.close();
+          pending.push(await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)}));
+        }
+        files.push(...pending);
+      }catch{return error('This image could not be opened.')}
+      finally{loading=false;render()}
+    };
     form.querySelector('.issue-replies').onclick=async()=>{
       if(w.Bookivo.AuthStore.get()){location.href='tickets.html';return}
       const ids=JSON.parse(localStorage.getItem('bvGuestReceipts')||'[]');
@@ -1412,6 +1444,7 @@
       const form = event.target.closest('[data-contact-form]');
       if (!form) return;
       event.preventDefault();
+      if(loading)return error('Please wait for images to finish loading.');
       if(!form.elements.name.value.trim())return error('Enter your full name.');
       if(!form.elements.email.validity.valid)return error('Enter a valid email address.');
       if(!form.elements.topic.value)return error('Select an issue category.');
@@ -1428,10 +1461,11 @@
           email: form.elements.email.value.trim(),
           subject: 'Contact Us message',
           topic: form.elements.topic.value,
-          message
+          images:files.length?files.slice():undefined,message
         });
         if(!w.Bookivo.AuthStore.get())try{localStorage.setItem('bvGuestReceipts',JSON.stringify([ticket.id,...JSON.parse(localStorage.getItem('bvGuestReceipts')||'[]')].slice(0,15)))}catch{}
-        form.reset();
+        form.reset();files.length=0;render();
+        if(ticket.warning){out.textContent=ticket.warning;out.classList.add('issue-error');return}
         if (out) out.textContent = `Message sent. Reference ${ticket.id}.`;
         w.Bookivo.Toast.show('Your message has been sent.', 'success');
         setTimeout(() => w.Bookivo.Modal.close('contactModal'), 650);
@@ -1718,6 +1752,8 @@
     <div class="modal-backdrop signout-backdrop" id="signoutConfirm" hidden aria-hidden="true"><div class="modal-card signout-card" role="dialog" aria-modal="true" aria-labelledby="signoutTitle"><button class="modal-close" type="button" data-modal-close aria-label="Close sign out confirmation">×</button><div class="signout-emblem" aria-hidden="true">↪</div><h2 id="signoutTitle">Are you sure you want to sign out?</h2><p>You will be signed out of your BOOKIVO account.</p><div class="signout-actions"><button class="signout-cancel" type="button" data-modal-close>Cancel</button><button class="signout-confirm" type="button" data-signout-confirm>Yes, Sign Out</button></div></div></div>
     <div class="modal-backdrop" id="contactModal" hidden aria-hidden="true"><div class="modal-card bookivo-block contact-card" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle"><button class="modal-close" data-modal-close aria-label="Close">×</button><form data-contact-form novalidate><div class="issue-left"><h2 id="contactModalTitle">Facing an issue?</h2><p class="contact-subtitle">We’re sorry you’re having trouble. Tell us what happened and we’ll help you resolve it as soon as possible.</p><label>Full Name<input name="name" autocomplete="name" required maxlength="100" placeholder="e.g. Rahul Sharma"></label><label>Email Address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Issue category<select name="topic" required><option value="">Select a category</option><option>Creating Account</option><option>Bookivo Web Features</option><option>Coupons & Bits</option><option>Payment Issue</option><option>Others</option></select></label><button type="button" class="btn issue-replies">Support replies</button></div>
 <div class="issue-right">
+<div class="upload-head"><strong>Add images <small>(optional)</small></strong><span hidden data-file-hint>JPG, JPEG or PNG only. Under 5 MB each.</span></div>
+<input hidden id="supportFiles" type="file" accept=".jpg,.jpeg,.png" multiple><div class="issue-files"></div><small>Up to 2 images. Stored for 30 days.</small>
 <label class="issue-body">Message<textarea name="message" required maxlength="1000" rows="4" placeholder="How can we help?"></textarea></label><p class="form-message" data-contact-message aria-live="polite"></p><button class="btn btn-shine contact-submit" type="submit">Send message</button></div></form></div></div>
     <div class="modal-backdrop" id="checkoutModal" hidden aria-hidden="true"><div class="modal-card bookivo-block checkout-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><button class="modal-close" data-modal-close aria-label="Close">×</button><div data-checkout-form-wrap><h2 id="checkoutTitle">Complete your purchase</h2><p data-checkout-subtitle></p><details class="checkout-list" data-checkout-items hidden><summary>View items</summary><ul></ul></details><form data-checkout-form><label>Full Name<input name="name" autocomplete="name" required placeholder="e.g. Rahul Sharma"></label><label>Email address<input name="email" type="email" required readonly></label><button id="guestVerify" type="button" class="btn btn-secondary" hidden>Verify email</button><div id="guestCodeRow" hidden><label>Four-digit checkout code<input name="guestCode" autocomplete="one-time-code" inputmode="numeric" maxlength="4"></label><button id="guestConfirm" type="button" class="btn btn-secondary">Confirm code</button></div><label><span>Phone number <small>· Optional</small></span><input type="tel" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number"></label><div data-audio-options hidden></div><div class="checkout-discount-links"><button type="button" data-select-discount="pages" aria-pressed="false">Use Bookivo Bits</button><button type="button" data-select-discount="coupon" aria-pressed="false">I have a coupon code</button></div><p class="discount-message" data-discount-message></p><button type="button" class="text-button" data-remove-auto hidden>Remove auto-applied code</button><div class="coupon-row" hidden><label>Coupon code<input name="coupon" placeholder="ENTER COUPON CODE" maxlength="32"></label><button type="button" class="btn btn-dark" data-apply-coupon>Apply</button></div><label class="pages-input" hidden><span class="bits-header">Bookivo Bits to use <span>Balance <b data-checkout-balance>0</b></span></span><input name="pages" type="number" min="0" step="1" value="0"></label><p class="pages-explainer" data-pages-explainer></p><div class="checkout-sticky"><div class="checkout-totals"><div class="checkout-detail-total"><span>Subtotal</span><strong data-subtotal></strong></div><div class="checkout-detail-total"><span data-discount-label>Discount</span><strong data-discount-total>−₹0</strong></div><div class="checkout-grand"><span>Total</span><strong data-grand-total></strong></div></div><p class="form-message" data-checkout-error aria-live="polite"></p><button class="btn btn-shine checkout-submit" type="submit" disabled>BUY NOW</button><p class="trust-line">🔒 Secure payment powered by Cashfree</p></div></form></div></div></div><div class="modal-backdrop lightbox-backdrop" id="bookivo-lightbox" hidden aria-hidden="true"><div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Book image"><button class="modal-close" data-modal-close>×</button><button data-prev aria-label="Previous image">‹</button><img alt="Book preview"><button data-next aria-label="Next image">›</button></div></div>`;
   }

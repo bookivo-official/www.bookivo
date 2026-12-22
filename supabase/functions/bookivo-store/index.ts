@@ -123,6 +123,27 @@ async function webhook(request: Request, raw: Uint8Array) {
   }
   return {received:true};
 }
+async function prepareImages(images:unknown,ip:string){
+  if(images===undefined)return null;
+  requireValue(Array.isArray(images)&&images.length>0&&images.length<=2,400,'Choose one or two images.');
+  await limit('support-upload:'+ip,10,3600);
+  for(const file of images){
+    requireValue(typeof file==='string' && /^data:image\/(png|jpeg);base64,/.test(file),400,'Only PNG and JPEG allowed.');
+    let bytes='';
+    try{bytes=atob(file.slice(file.indexOf(',')+1))}catch{}
+    const png=file.startsWith('data:image/png;');
+    requireValue(bytes.length<5000000 && bytes.length>24 && (png?
+      bytes.startsWith('\x89PNG\r\n\x1a\n') && bytes.slice(12,16)==='IHDR' && bytes.slice(-8,-4)==='IEND':
+      bytes.startsWith('\xff\xd8\xff') && bytes.endsWith('\xff\xd9')),400,'Invalid image or file over the size limit.');
+  }
+  const key=Deno.env.get('BOOKIVO_KV_TOKEN');
+  requireValue(key,503,'Attachments unavailable. Please remove images and retry.');
+  return async (id:string)=>{
+    requireValue(uuid.test(id),400,'Invalid ticket.');
+    const r=await fetch('https://api.cloudflare.com/client/v4/accounts/d0a0c95982a0df02cb36b0cf73c2dd20/storage/kv/namespaces/f833c3d28be5470ba5de7261fcf81f94/values/support-'+id+'?expiration_ttl=2592000',{method:'PUT',headers:{Authorization:'Bearer '+key,'Content-Type':'application/octet-stream'},body:JSON.stringify(images),signal:AbortSignal.timeout(15000)});
+    requireValue(r.ok,503,'Could not save images. Please try again.');
+  };
+}
 async function requestBytes(request: Request) {
   const reader=request.body?.getReader();
   if(!reader)return new Uint8Array();
@@ -132,7 +153,7 @@ async function requestBytes(request: Request) {
     const {value,done}=await reader.read();
     if(done)break;
     size+=value.length;
-    if(size>65536){await reader.cancel();throw new Problem(413,"Request too large.");}
+    if(size>(new URL(request.url).pathname.endsWith("/attachments")?13400000:65536)){await reader.cancel();throw new Problem(413,"Request too large.");}
     parts.push(value);
   }
   const raw=new Uint8Array(size);
@@ -160,6 +181,7 @@ Deno.serve(async request=>{
     const raw=await requestBytes(request);
     if(new URL(request.url).pathname.endsWith("/webhook"))return response(await webhook(request,raw));
     const body=JSON.parse(new TextDecoder().decode(raw));
+    if(new URL(request.url).pathname.endsWith("/attachments"))requireValue(["contact","ticket"].includes(body.action),400,"Invalid action.");
     const [controls]=await database("bv_controls?id=eq.1&select=disabled");
     requireValue(!controls?.disabled,503,"BOOKIVO is temporarily unavailable.");
     const ip=await digest(request.headers.get("cf-connecting-ip")||request.headers.get("x-forwarded-for")?.split(",").pop()?.trim()||"shared");
@@ -225,6 +247,8 @@ Deno.serve(async request=>{
       if(body.action==="contact"){
         requireValue(["Creating Account","Bookivo Web Features","Coupons & Bits","Payment Issue","Others"].includes(body.topic)&&typeof body.message==="string"&&body.message.trim()&&body.message.length<=1000,400,"Select a category and enter a message.");
         const id=crypto.randomUUID();
+        const save=await prepareImages(body.images,ip);
+        if(save)await save(id);
         await database("bv_contact_inbox",{id,email,name:String(body.name||"Reader").slice(0,100),topic:body.topic,message:body.message.trim()});
         return response({id});
       }
@@ -252,8 +276,11 @@ Deno.serve(async request=>{
       requireValue(typeof body.message==="string" && body.message.trim().length>0 && body.message.length<=1000 &&
         (!body.id || uuid.test(body.id)),400,"Enter a message of up to 1,000 characters.");
       const name=String(body.name || user.user_metadata?.username || "Reader").trim().slice(0,100);
+      requireValue(!body.id||!body.images,400,"Only new tickets accept images.");
+      const save=await prepareImages(body.images,ip);
       const id=await database("rpc/bv_ticket",{p_user:user.id,p_id:body.id||null,p_name:name||"Reader",p_email:user.email,
         p_title:String(body.subject||"Contact BOOKIVO").slice(0,150),p_topic:String(body.topic||"Others").slice(0,60),p_message:body.message.trim()});
+      if(save)try{await save(id)}catch{return response({id,warning:"Ticket saved but the image upload failed. Please mention this in your reply."})}
       return response({id});
     }
     if(body.action==="review"){

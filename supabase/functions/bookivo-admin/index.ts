@@ -48,6 +48,15 @@ Deno.serve(async req=>{
  const guest=b.kind==='guest', table=guest?'bv_contact_inbox':'bv_tickets';
  return send(await db(table+'?select=*,'+(guest?'bv_admin_replies(*)':'bv_ticket_messages(*)')+'&order=created_at.desc'+(topics.includes(b.topic)?'&topic=eq.'+encodeURIComponent(b.topic):'')+page));
  }
+ if(a==='attachments'){
+   if(!/^[0-9a-f-]{36}$/.test(b.id))fail('Invalid reference.');
+   const key=Deno.env.get('BOOKIVO_KV_TOKEN');
+   if(!key)fail('Storage not configured.');
+   const r=await fetch('https://api.cloudflare.com/client/v4/accounts/d0a0c95982a0df02cb36b0cf73c2dd20/storage/kv/namespaces/f833c3d28be5470ba5de7261fcf81f94/values/support-'+b.id,{headers:{Authorization:'Bearer '+key}});
+   if(r.status===404)return send({images:[]});
+   if(!r.ok)fail('Storage unavailable.');
+   return send({images:await r.json()});
+ }
  if(a==='reply'){
  if(!/^[0-9a-f-]{36}$/.test(b.id)||typeof b.message!=='string'||!b.message.trim()||b.message.length>1000)fail('Enter a reply of up to 1,000 characters.');
  const guest=b.kind==='guest';const [row]=await db((guest?'bv_contact_inbox':'bv_tickets')+'?id=eq.'+b.id);

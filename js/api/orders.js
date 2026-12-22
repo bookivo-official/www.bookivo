@@ -6,7 +6,7 @@
     return data;
   }
   async function action(action, values={}) {
-    const {data,error}=await B.supabase.functions.invoke('bookivo-store',{body:{action,...values}});
+    const {data,error}=await B.supabase.functions.invoke(values.images?.length?'bookivo-store/attachments':'bookivo-store',{body:{action,...values}});
     if(error) {
       const detail=await error.context?.json?.().catch(()=>null);
       throw new Error(detail?.error || error.message || 'Please retry.');

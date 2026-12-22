@@ -60,7 +60,7 @@ async function render(){
  const rows=await api('support',{kind,topic,offset});if(rev!==revision)return;
  const topics=['Creating Account','Bookivo Web Features','Coupons & Bits','Payment Issue','Others'];
  html+=`<div class="actions"><select aria-label="Sender type" id="kind">${options([['guest','Guests'],['account','Account holders']],kind)}</select><select aria-label="Issue category" id="topic">${options([['','All categories'],...topics.map(t=>[t,t])],topic)}</select></div>`;
- html+=rows.map(r=>`<article class="box"><small>${esc(r.topic)} · ${esc(new Date(r.created_at).toLocaleString())}</small><h2>${esc(r.email||r.contact_email)}</h2><p>${esc(r.name||r.contact_name)}</p><p class="reply">${esc(r.message)}</p>${(r.bv_admin_replies||r.bv_ticket_messages||[]).sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(m=>`<p class="reply"><b>${esc(m.sender||'BOOKIVO Support')}</b> · ${esc(m.body)}</p>`).join('')}<form data-reply="${esc(r.id)}"><label>Support reply<textarea required name="message" maxlength="1000"></textarea></label><label><input type="checkbox" name="emailCopy"> Also send by email</label><button>Send reply</button></form></article>`).join('')||'<p>Your inbox is clear for this selection.</p>';html+=pager(rows.length);
+ html+=rows.map(r=>`<article class="box"><small>${esc(r.topic)} · ${esc(new Date(r.created_at).toLocaleString())}</small><h2>${esc(r.email||r.contact_email)}</h2><p>${esc(r.name||r.contact_name)}</p><p class="reply">${esc(r.message)}</p>${(r.bv_admin_replies||r.bv_ticket_messages||[]).sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(m=>`<p class="reply"><b>${esc(m.sender||'BOOKIVO Support')}</b> · ${esc(m.body)}</p>`).join('')}<button type="button" data-images="${esc(r.id)}">View attachments</button><div></div><form data-reply="${esc(r.id)}"><label>Support reply<textarea required name="message" maxlength="1000"></textarea></label><label><input type="checkbox" name="emailCopy"> Also send by email</label><button>Send reply</button></form></article>`).join('')||'<p>Your inbox is clear for this selection.</p>';html+=pager(rows.length);
  }else if(tab===tabs[4]||tab===tabs[5]){
  if(tab===tabs[5])html+=`<form id="banner" class="box"><label>Announcement bar<input required name="text" maxlength="180" value="${esc(data.controls.banner)}"></label><button>Save announcement</button></form><h2>Public coupon cards</h2>`;
  html+=couponForm()+data.offers.map(c=>`<article class="box"><small>${c.enabled?'Enabled':'Disabled'} · ${c.listed?'Public card':'Unlisted'}</small><h2>${esc(c.code)} · ${c.percent}%</h2><p>${esc(c.description)}</p><div class="actions"><button data-edit="${c.code}">Edit</button><button data-action="${c.enabled?'disable':'enable'}" data-code="${c.code}">${c.enabled?'Disable':'Enable'}</button><button data-action="delete" data-code="${c.code}">Delete</button></div></article>`).join('');
@@ -93,3 +93,15 @@ for(const key of ['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=
  const b=document.createElement('button');b.textContent=key;$('#calc div').append(b);b.onclick=()=>{if(key==='C'){out.value='0';left=null;op='';fresh=true;return;}if(/[0-9.]/.test(key)){if(key==='.'&&!fresh&&out.value.includes('.'))return;out.value=(fresh?(key==='.'?'0':''):out.value)+key;fresh=false;return;}const n=Number(out.value);if(left!==null&&op&&!fresh){const v=apply(left,n);out.value=Number.isFinite(v)?String(Number(v.toPrecision(12))):'Error';}left=key==='='?null:Number(out.value);op=key==='='?'':key;fresh=true;};}
 $('#workspace').onchange=safe(render);
 if(sessionStorage.bv_admin)refresh().catch(e=>notice(e.message));
+
+view.addEventListener('click',safe(async e=>{
+ const b=e.target.closest('[data-images]');if(!b)return;
+ const box=b.nextElementSibling;
+ if(box.childNodes.length){box.replaceChildren();return}
+ const {images}=await api('attachments',{id:b.dataset.images});
+ if(!images.length)box.textContent='No images available. Recent uploads may take a minute to appear.';
+ for(const src of images){
+   if(!/^data:image\/(png|jpeg);base64,/.test(src))continue;
+   const img=new Image();img.src=src;img.style.maxWidth='100%';img.alt='Support attachment';box.append(img);
+ }
+}));

@@ -25,3 +25,12 @@
 #contactModal .contact-submit,#contactModal .issue-replies{min-height:48px;width:100%}
 #contactModal [data-contact-message]:empty{display:none}
 @media(max-width:760px){#contactModal form{grid-template-columns:1fr;gap:10px}#contactModal .contact-card{padding:24px 18px}#contactModal .issue-left{display:contents}#contactModal .issue-replies{order:3}#contactModal label{margin:3px 0}}
+
+#contactModal .upload-head{display:flex;justify-content:space-between;align-items:center;padding-right:36px;gap:10px;flex-wrap:wrap}
+#contactModal [data-file-hint]{color:#b62438;font-size:13px}
+#contactModal .issue-files{display:flex;gap:12px;margin:12px 0}
+#contactModal .issue-files button{border:1px dashed #89addc;color:#1554ac;background:#f2f7ff;width:48%;height:92px;position:relative;border-radius:12px;cursor:pointer}
+.issue-files img{height:100%;width:100%;object-fit:contain}
+.issue-files b{position:absolute;top:2px;right:3px;background:white;padding:0 6px;border-radius:50%}
+#contactModal #supportFiles[hidden]{display:none}
+@media(max-width:760px){#contactModal .upload-head{padding:0}}
