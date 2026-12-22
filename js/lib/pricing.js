@@ -29,7 +29,7 @@
     let requestedPages = 0;
     const code = String(input.couponCode || '').trim().toUpperCase();
     if(fullSeries(items)){
-      const total=Math.min(subtotal,items.length===7?699:499);
+      const total=Math.min(subtotal,items.length===7?777:499);
       let sum=0,allocated=0;
       const lines=[...items].sort((a,b)=>a.id<b.id?-1:1).map(item=>{
         sum+=item.price;
@@ -37,6 +37,20 @@
         allocated=next;
         return {...item,discount:item.price-due,total:due};
       });
+      if(items.length===7 && mode==='coupon' && code && code!=='MASTER_SERIES'){
+        const offers=typeof window!=='undefined'?window.bookivoSettings?.offers:input.offers;
+        const offer=offers?.find(o=>o.code===code && code!=='PARTNER_PATTERN') || (/^BOOKIVO[0-9]{3,}$/.test(code)&&offers?.find(o=>o.code==='PARTNER_PATTERN'));
+        if(offer){
+          let left=Math.min(offer.cap??Infinity,total*100-(offer.percent===100?0:100)),saved=0;
+          for(const line of lines){
+            if(line.price*100<=offer.minimum || (offer.book_ids&&!offer.book_ids.includes(line.id)))continue;
+            const extra=Math.min(left,Math.round(line.total*offer.percent));
+            left-=extra;saved+=extra;line.total-=extra/100;line.discount+=extra/100;
+          }
+          if(saved)return whole({lines,subtotal,total:total-saved/100,appliedLabel:'MASTER_SERIES + '+code,pagesUsed:0,warnings});
+        }
+        warnings.push('This coupon cannot be applied to this bundle.');
+      }
       return {lines,subtotal,total,discountTotal:subtotal-total,appliedLabel:'MASTER_SERIES',pagesUsed:0,warnings,rounding:0};
     }
     if(code==='MASTER_SERIES')warnings.push('Choose three or seven Master ebooks.');

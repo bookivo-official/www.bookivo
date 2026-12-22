@@ -213,6 +213,11 @@ Deno.serve(async request=>{
     if(body.action==="prime"){
       return new Response(null,{status:307,headers:{...headers,Location:db+"/functions/v1/bookivo-prime"}});
     }
+    if(body.action==="guest-replies"){
+      await limit("replies:"+ip,30,60);
+      requireValue(Array.isArray(body.ids)&&body.ids.length>0&&body.ids.length<=15&&body.ids.every((v:any)=>typeof v==="string"&&uuid.test(v)),400,"Invalid reference.");
+      return response(await database("bv_contact_inbox?id=in.("+body.ids.join(",")+")&select=topic,bv_admin_replies(body)&order=created_at.desc"));
+    }
     if(body.action==="contact"){
       const email=String(body.email||"").trim().toLowerCase();
       requireValue(email.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),400,"Enter a valid email address.");

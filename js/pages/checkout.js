@@ -18,7 +18,7 @@
     const eligible=currentItems.filter(b=>B.Pricing.seriesIds.includes(b.id));
     if(!eligible.length)return;
     if(bundle){
-      host.innerHTML='<div class="audio-gift"><span>All 7 Hindi audio summaries<small>Included with the ₹699 bundle</small></span><strong><del>₹133</del> Free</strong></div>';
+      host.innerHTML='<div class="audio-gift"><span>All 7 Hindi audio summaries<small>Included with the ₹777 bundle</small></span><strong><del>₹133</del> Free</strong></div>';
     }else{
       const owned=user?await B.Api.orders.library():[];
       const choices=eligible.filter(b=>!owned.some(row=>row.book_id===b.id.replace('book-','audio-')));
@@ -106,6 +106,12 @@
     form.elements.coupon.readOnly=full;
     $('[data-apply-coupon]').hidden=full;
     if(full)$('[data-remove-auto]').hidden=true;
+    const bundle=full&&currentItems.length===7;
+    if(bundle){
+      form.elements.coupon.readOnly=false;form.elements.coupon.value='';
+      appliedCoupon='';auto19=false;$('[data-apply-coupon]').hidden=false;
+      $('.discount-message').textContent='Bundle applied. Enter an additional coupon if you have one.';
+    }
     try{await renderAudio(user,full && currentItems.length===7);}
     catch{B.Toast.show('Could not check your audio purchases. Please try again.','error');return;}
     setMode('coupon');

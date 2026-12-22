@@ -29,7 +29,9 @@
       if(!response.ok || typeof data.reply!=='string') throw new Error(data.error||'PRIME could not respond. Please use Contact Us.');
       state.count++;
       B.Storage.write(bucketKey(user),state);
-      return {reply:data.reply,left:20-state.count};
+      const bundle=/master series|bundle|all (?:7|seven)|7 (?:ebooks|books)|सात किताब/i.test(text+' '+data.reply);
+      const reply=bundle?data.reply.replace(/\b699\b/g,'777'):data.reply;
+      return {reply,left:20-state.count};
     },
     async remaining(){return 20-usage(chatUser()).count;}
   };

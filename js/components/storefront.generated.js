@@ -140,7 +140,7 @@
     let requestedPages = 0;
     const code = String(input.couponCode || '').trim().toUpperCase();
     if(fullSeries(items)){
-      const total=Math.min(subtotal,items.length===7?699:499);
+      const total=Math.min(subtotal,items.length===7?777:499);
       let sum=0,allocated=0;
       const lines=[...items].sort((a,b)=>a.id<b.id?-1:1).map(item=>{
         sum+=item.price;
@@ -148,6 +148,20 @@
         allocated=next;
         return {...item,discount:item.price-due,total:due};
       });
+      if(items.length===7 && mode==='coupon' && code && code!=='MASTER_SERIES'){
+        const offers=typeof window!=='undefined'?window.bookivoSettings?.offers:input.offers;
+        const offer=offers?.find(o=>o.code===code && code!=='PARTNER_PATTERN') || (/^BOOKIVO[0-9]{3,}$/.test(code)&&offers?.find(o=>o.code==='PARTNER_PATTERN'));
+        if(offer){
+          let left=Math.min(offer.cap??Infinity,total*100-(offer.percent===100?0:100)),saved=0;
+          for(const line of lines){
+            if(line.price*100<=offer.minimum || (offer.book_ids&&!offer.book_ids.includes(line.id)))continue;
+            const extra=Math.min(left,Math.round(line.total*offer.percent));
+            left-=extra;saved+=extra;line.total-=extra/100;line.discount+=extra/100;
+          }
+          if(saved)return whole({lines,subtotal,total:total-saved/100,appliedLabel:'MASTER_SERIES + '+code,pagesUsed:0,warnings});
+        }
+        warnings.push('This coupon cannot be applied to this bundle.');
+      }
       return {lines,subtotal,total,discountTotal:subtotal-total,appliedLabel:'MASTER_SERIES',pagesUsed:0,warnings,rounding:0};
     }
     if(code==='MASTER_SERIES')warnings.push('Choose three or seven Master ebooks.');
@@ -1160,7 +1174,9 @@
       if(!response.ok || typeof data.reply!=='string') throw new Error(data.error||'PRIME could not respond. Please use Contact Us.');
       state.count++;
       B.Storage.write(bucketKey(user),state);
-      return {reply:data.reply,left:20-state.count};
+      const bundle=/master series|bundle|all (?:7|seven)|7 (?:ebooks|books)|सात किताब/i.test(text+' '+data.reply);
+      const reply=bundle?data.reply.replace(/\b699\b/g,'777'):data.reply;
+      return {reply,left:20-state.count};
     },
     async remaining(){return 20-usage(chatUser()).count;}
   };
@@ -1373,17 +1389,39 @@
     document.addEventListener('click', event => {
       if (event.target.closest('[data-contact-open]')) w.Bookivo.Modal.open('contactModal');
     });
+    const form=document.querySelector('#contactModal form');
+    if(!form)return;
+    const out=form.querySelector('[data-contact-message]');
+    let timer;
+    function error(msg){
+      clearTimeout(timer);out.classList.add('issue-error');out.textContent=msg;
+      out.scrollIntoView({block:'nearest'});
+      timer=setTimeout(()=>{out.textContent='';out.classList.remove('issue-error')},2000);
+    }
+    form.querySelector('.issue-replies').onclick=async()=>{
+      if(w.Bookivo.AuthStore.get()){location.href='tickets.html';return}
+      const ids=JSON.parse(localStorage.getItem('bvGuestReceipts')||'[]');
+      if(!ids.length){out.textContent='No guest messages on this device. Sign in for account replies.';return}
+      try{
+        const replies=await w.Bookivo.Api.orders.action('guest-replies',{ids});
+        out.style.whiteSpace='pre-wrap';
+        out.textContent=replies.map(r=>r.topic+' — '+(r.bv_admin_replies.map(m=>m.body).join(' / ')||'Awaiting a reply')).join('\n');
+      }catch(e){error(e.message)}
+    };
     document.addEventListener('submit', async event => {
       const form = event.target.closest('[data-contact-form]');
       if (!form) return;
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      if(!form.elements.name.value.trim())return error('Enter your full name.');
+      if(!form.elements.email.validity.valid)return error('Enter a valid email address.');
+      if(!form.elements.topic.value)return error('Select an issue category.');
+      if(!form.elements.message.value.trim())return error('Enter a message.');
+      clearTimeout(timer);out.classList.remove('issue-error');
       const message = form.elements.message.value.trim();
-      const out = form.querySelector('[data-contact-message]');
       const button = form.querySelector('[type="submit"]');
       if (!message) { form.elements.message.focus(); return; }
       button.disabled = true;
-      if (out) out.textContent = 'Sending…';
+      if (out) out.textContent = 'Sendingâ€¦';
       try {
         const ticket = await w.Bookivo.Api.support.createTicket({
           name: form.elements.name.value.trim(),
@@ -1392,6 +1430,7 @@
           topic: form.elements.topic.value,
           message
         });
+        if(!w.Bookivo.AuthStore.get())try{localStorage.setItem('bvGuestReceipts',JSON.stringify([ticket.id,...JSON.parse(localStorage.getItem('bvGuestReceipts')||'[]')].slice(0,15)))}catch{}
         form.reset();
         if (out) out.textContent = `Message sent. Reference ${ticket.id}.`;
         w.Bookivo.Toast.show('Your message has been sent.', 'success');
@@ -1569,7 +1608,7 @@
    async pdf(book) {
      if(this.serverOnly(book))throw Error('Online reader only');
      if(book.id==='book-4'){
-       const file=await fetch(new URL('master-money/book.pdf',document.baseURI));
+       const file=await fetch(new URL('master-money/book.pdf?v=premium39',document.baseURI));
        if(!file.ok)throw Error('Free PDF unavailable');
        return file.blob();
      }
@@ -1663,7 +1702,7 @@
       <div class="ms-copy"><small>BOOKIVO COLLECTION &nbsp; / &nbsp; 07 EBOOKS</small>
       <h2>Master Series</h2><p>Pick any three for ₹499 or less. Get all seven with online trackers.</p>
       <ul>${['Premium PDF editions','Lifetime access','Practical worksheets','30-day action plan','Progress tracker','7 included video summaries (coming soon)'].map(x=>'<li>'+x+'</li>').join('')}</ul>
-      <div class="ms-deal"><b>Get all 7 for ₹699 &nbsp; →</b><span><s>₹1,493</s> &nbsp; Save ₹794 (53%)</span></div></div>
+      <div class="ms-deal"><b>Get all 7 for ₹777 &nbsp; →</b><span><s>₹1,493</s> &nbsp; Save ₹794 (53%)</span></div></div>
     </a>`;
   }
   function footer(content) {
@@ -1677,7 +1716,9 @@
     <div class="drawer-backdrop menu-backdrop" id="menuDrawer" hidden aria-hidden="true"><aside class="drawer menu-drawer" role="dialog" aria-modal="true" aria-label="BOOKIVO menu"><div class="sidebar-header"><a class="sidebar-brand" href="index.html"><img src="images/brand-small.webp" alt="" width="36" height="36"><span>BOOKIVO</span></a><button class="sidebar-close" type="button" data-drawer-close="menuDrawer" aria-label="Close menu">×</button></div><a class="profile-card" href="login.html" data-profile-link><span class="sidebar-icon profile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg></span><span class="profile-copy"><strong data-sidebar-user>Hello, Guest 👋</strong><small>View and manage your profile</small></span><span class="sidebar-chevron" aria-hidden="true">›</span><span class="profile-balance"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="5"></circle><circle cx="16" cy="16" r="5"></circle><path d="M8 5v6M5 8h6M16 13v6m-3-3h6"></path></svg> BOOKIVO BITS BALANCE</span><b><span data-sidebar-bits>0</span> BITS</b></span></a><nav class="sidebar-links" aria-label="Account and help"><a href="books.html"><span class="sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h4v16H3zM9 4h4v16H9zM15 5l4-1 3 15-4 1z"/></svg></span><span><strong>All books</strong><small>Browse the complete catalogue</small></span><span class="sidebar-chevron">›</span></a><a href="my-books.html"><span class="sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3.4-1.4 6.4-.8 9 1.5v13c-2.6-2.3-5.6-2.9-9-1.5zM21 5.5c-3.4-1.4-6.4-.8-9 1.5v13c2.6-2.3 5.6-2.9 9-1.5z"></path></svg></span><span><strong>My Shelf</strong><small>Your personal digital library</small></span><span class="sidebar-chevron">›</span></a><a href="orders.html"><span class="sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2M8 12h8"></path></svg></span><span><strong>Order History</strong><small>View your past orders and downloads</small></span><span class="sidebar-chevron">›</span></a><a href="pages.html"><span class="sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8" cy="7" rx="5" ry="2.5"></ellipse><path d="M3 7v5c0 1.4 2.2 2.5 5 2.5 1.2 0 2.3-.2 3.2-.6M3 9.5C3 11 5.2 12 8 12c1.2 0 2.3-.2 3.2-.6"></path><ellipse cx="16" cy="14" rx="5" ry="2.5"></ellipse><path d="M11 14v5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-5m-10 2.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5"></path></svg></span><span><strong>My BOOKIVO Bits</strong><small>Earn, redeem and check your Bits balance</small></span><span class="sidebar-chevron">›</span></a><a href="coupons.html"><span class="sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 0 0 4v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 0 0-4V6Z"></path><path d="M14 7v2m0 3v2m0 3v1"></path></svg></span><span><strong>Coupons</strong><small>View and apply your available coupons</small></span><span class="sidebar-chevron">›</span></a><div class="sidebar-section-title">HELP &amp; INFORMATION</div><button type="button" class="sidebar-link-button" data-chat-open data-menu-close-on-open><span class="sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-2l-3 3-3-3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3Z"></path><circle cx="9" cy="12.5" r=".8"></circle><circle cx="12" cy="12.5" r=".8"></circle><circle cx="15" cy="12.5" r=".8"></circle><path d="M8 4h8"></path></svg></span><span><strong>Help &amp; Support</strong><small>Get instant help from our AI assistant</small></span><span class="sidebar-chevron">›</span></button><button type="button" class="sidebar-link-button" data-contact-open data-menu-close-on-open><span class="sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg></span><span><strong>Contact Us</strong><small>Reach out to our team anytime</small></span><span class="sidebar-chevron">›</span></button><a href="faq.html"><span class="sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.3 1.4-2 1.6-2 3.4M12 17.4h.01"></path></svg></span><span><strong>FAQs</strong><small>Find answers to common questions</small></span><span class="sidebar-chevron">›</span></a><a href="privacy.html"><span class="sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg></span><span><strong>Privacy Policy</strong><small>Read our privacy and data policy</small></span><span class="sidebar-chevron">›</span></a><a href="about.html"><span class="sidebar-icon sidebar-brand-icon"><img src="images/brand-small.webp" alt="" width="24" height="24"></span><span><strong>About BOOKIVO</strong><small>Learn more about our mission and store</small></span><span class="sidebar-chevron">›</span></a></nav><button class="sidebar-signout" type="button" data-signout-open hidden><span class="sidebar-signout-icon">↪</span>Sign Out</button></aside></div>
     <div class="drawer-backdrop category-backdrop" id="categoryDrawer" hidden aria-hidden="true"><aside class="drawer category-dialog" role="dialog" aria-modal="true" aria-label="Browse categories"><button class="modal-close" data-drawer-close="categoryDrawer" aria-label="Close categories">×</button><h2>Browse categories</h2><a class="all-books-option" href="books.html"><b>All Books</b><small>Browse every ebook in the BOOKIVO library.</small></a>${categories.map(c => `<a href="category.html?slug=${D.escapeHTML(c.slug)}"><b>${D.escapeHTML(c.name)}</b><small>${D.escapeHTML(c.description)}</small></a>`).join('')}</aside></div>
     <div class="modal-backdrop signout-backdrop" id="signoutConfirm" hidden aria-hidden="true"><div class="modal-card signout-card" role="dialog" aria-modal="true" aria-labelledby="signoutTitle"><button class="modal-close" type="button" data-modal-close aria-label="Close sign out confirmation">×</button><div class="signout-emblem" aria-hidden="true">↪</div><h2 id="signoutTitle">Are you sure you want to sign out?</h2><p>You will be signed out of your BOOKIVO account.</p><div class="signout-actions"><button class="signout-cancel" type="button" data-modal-close>Cancel</button><button class="signout-confirm" type="button" data-signout-confirm>Yes, Sign Out</button></div></div></div>
-    <div class="modal-backdrop" id="contactModal" hidden aria-hidden="true"><div class="modal-card bookivo-block contact-card" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle"><button class="modal-close" data-modal-close aria-label="Close">×</button><form data-contact-form><h2 id="contactModalTitle">Facing an issue?</h2><p class="contact-subtitle">Send us a message and we'll get back to you on email.</p><label>Full Name<input name="name" autocomplete="name" required maxlength="100" placeholder="e.g. Rahul Sharma"></label><label>Email Address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Issue category<select name="topic" required><option value="">Select a category</option><option>Creating Account</option><option>Bookivo Web Features</option><option>Coupons & Bits</option><option>Payment Issue</option><option>Others</option></select></label><label>Message<textarea name="message" required maxlength="1000" rows="4" placeholder="How can we help?"></textarea></label><p class="form-message" data-contact-message aria-live="polite"></p><button class="btn btn-shine contact-submit" type="submit">SEND MESSAGE</button></form></div></div>
+    <div class="modal-backdrop" id="contactModal" hidden aria-hidden="true"><div class="modal-card bookivo-block contact-card" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle"><button class="modal-close" data-modal-close aria-label="Close">×</button><form data-contact-form novalidate><div class="issue-left"><h2 id="contactModalTitle">Facing an issue?</h2><p class="contact-subtitle">We’re sorry you’re having trouble. Tell us what happened and we’ll help you resolve it as soon as possible.</p><label>Full Name<input name="name" autocomplete="name" required maxlength="100" placeholder="e.g. Rahul Sharma"></label><label>Email Address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Issue category<select name="topic" required><option value="">Select a category</option><option>Creating Account</option><option>Bookivo Web Features</option><option>Coupons & Bits</option><option>Payment Issue</option><option>Others</option></select></label><button type="button" class="btn issue-replies">Support replies</button></div>
+<div class="issue-right">
+<label class="issue-body">Message<textarea name="message" required maxlength="1000" rows="4" placeholder="How can we help?"></textarea></label><p class="form-message" data-contact-message aria-live="polite"></p><button class="btn btn-shine contact-submit" type="submit">Send message</button></div></form></div></div>
     <div class="modal-backdrop" id="checkoutModal" hidden aria-hidden="true"><div class="modal-card bookivo-block checkout-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><button class="modal-close" data-modal-close aria-label="Close">×</button><div data-checkout-form-wrap><h2 id="checkoutTitle">Complete your purchase</h2><p data-checkout-subtitle></p><details class="checkout-list" data-checkout-items hidden><summary>View items</summary><ul></ul></details><form data-checkout-form><label>Full Name<input name="name" autocomplete="name" required placeholder="e.g. Rahul Sharma"></label><label>Email address<input name="email" type="email" required readonly></label><button id="guestVerify" type="button" class="btn btn-secondary" hidden>Verify email</button><div id="guestCodeRow" hidden><label>Four-digit checkout code<input name="guestCode" autocomplete="one-time-code" inputmode="numeric" maxlength="4"></label><button id="guestConfirm" type="button" class="btn btn-secondary">Confirm code</button></div><label><span>Phone number <small>· Optional</small></span><input type="tel" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number"></label><div data-audio-options hidden></div><div class="checkout-discount-links"><button type="button" data-select-discount="pages" aria-pressed="false">Use Bookivo Bits</button><button type="button" data-select-discount="coupon" aria-pressed="false">I have a coupon code</button></div><p class="discount-message" data-discount-message></p><button type="button" class="text-button" data-remove-auto hidden>Remove auto-applied code</button><div class="coupon-row" hidden><label>Coupon code<input name="coupon" placeholder="ENTER COUPON CODE" maxlength="32"></label><button type="button" class="btn btn-dark" data-apply-coupon>Apply</button></div><label class="pages-input" hidden><span class="bits-header">Bookivo Bits to use <span>Balance <b data-checkout-balance>0</b></span></span><input name="pages" type="number" min="0" step="1" value="0"></label><p class="pages-explainer" data-pages-explainer></p><div class="checkout-sticky"><div class="checkout-totals"><div class="checkout-detail-total"><span>Subtotal</span><strong data-subtotal></strong></div><div class="checkout-detail-total"><span data-discount-label>Discount</span><strong data-discount-total>−₹0</strong></div><div class="checkout-grand"><span>Total</span><strong data-grand-total></strong></div></div><p class="form-message" data-checkout-error aria-live="polite"></p><button class="btn btn-shine checkout-submit" type="submit" disabled>BUY NOW</button><p class="trust-line">🔒 Secure payment powered by Cashfree</p></div></form></div></div></div><div class="modal-backdrop lightbox-backdrop" id="bookivo-lightbox" hidden aria-hidden="true"><div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Book image"><button class="modal-close" data-modal-close>×</button><button data-prev aria-label="Previous image">‹</button><img alt="Book preview"><button data-next aria-label="Next image">›</button></div></div>`;
   }
 
@@ -1822,7 +1863,7 @@
     const eligible=currentItems.filter(b=>B.Pricing.seriesIds.includes(b.id));
     if(!eligible.length)return;
     if(bundle){
-      host.innerHTML='<div class="audio-gift"><span>All 7 Hindi audio summaries<small>Included with the ₹699 bundle</small></span><strong><del>₹133</del> Free</strong></div>';
+      host.innerHTML='<div class="audio-gift"><span>All 7 Hindi audio summaries<small>Included with the ₹777 bundle</small></span><strong><del>₹133</del> Free</strong></div>';
     }else{
       const owned=user?await B.Api.orders.library():[];
       const choices=eligible.filter(b=>!owned.some(row=>row.book_id===b.id.replace('book-','audio-')));
@@ -1910,6 +1951,12 @@
     form.elements.coupon.readOnly=full;
     $('[data-apply-coupon]').hidden=full;
     if(full)$('[data-remove-auto]').hidden=true;
+    const bundle=full&&currentItems.length===7;
+    if(bundle){
+      form.elements.coupon.readOnly=false;form.elements.coupon.value='';
+      appliedCoupon='';auto19=false;$('[data-apply-coupon]').hidden=false;
+      $('.discount-message').textContent='Bundle applied. Enter an additional coupon if you have one.';
+    }
     try{await renderAudio(user,full && currentItems.length===7);}
     catch{B.Toast.show('Could not check your audio purchases. Please try again.','error');return;}
     setMode('coupon');

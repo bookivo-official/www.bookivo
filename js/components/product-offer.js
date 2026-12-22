@@ -66,7 +66,7 @@
    async pdf(book) {
      if(this.serverOnly(book))throw Error('Online reader only');
      if(book.id==='book-4'){
-       const file=await fetch(new URL('master-money/book.pdf',document.baseURI));
+       const file=await fetch(new URL('master-money/book.pdf?v=premium39',document.baseURI));
        if(!file.ok)throw Error('Free PDF unavailable');
        return file.blob();
      }

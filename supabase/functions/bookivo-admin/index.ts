@@ -52,11 +52,17 @@ Deno.serve(async req=>{
  if(!/^[0-9a-f-]{36}$/.test(b.id)||typeof b.message!=='string'||!b.message.trim()||b.message.length>1000)fail('Enter a reply of up to 1,000 characters.');
  const guest=b.kind==='guest';const [row]=await db((guest?'bv_contact_inbox':'bv_tickets')+'?id=eq.'+b.id);
  if(!row)fail('Message unavailable.');
- const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+Deno.env.get('RESEND_API_KEY'),'Content-Type':'application/json','Idempotency-Key':await hash(b.id+b.message)},body:JSON.stringify({from:Deno.env.get('BOOKIVO_FROM_EMAIL'),to:[guest?row.email:row.contact_email],subject:'BOOKIVO support · '+row.topic,text:b.message})});
- if(!r.ok)fail('Email delivery failed. Check the sender configuration and retry.');
  if(guest)await db('bv_admin_replies','POST',{id:crypto.randomUUID(),contact:b.id,body:b.message});
  else{await db('bv_ticket_messages','POST',{ticket_id:b.id,sender:'BOOKIVO Support',body:b.message});await db('bv_tickets?id=eq.'+b.id,'PATCH',{status:'Replied'});}
- return send({ok:true});
+ let emailed=false;
+ if(b.emailCopy==='on'){
+   const key=Deno.env.get('breevo_api');
+   if(key)try{
+     const res=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':key,'Content-Type':'application/json'},body:JSON.stringify({sender:{name:'Bookivo',email:'petssellingcommunity@gmail.com'},to:[{email:guest?row.email:row.contact_email}],subject:'Bookivo support',textContent:b.message}),signal:AbortSignal.timeout(8000)});
+     emailed=res.ok;
+   }catch{}
+ }
+ return send({ok:true,emailed});
  }
  if(a==='banner'){if(typeof b.text!=='string'||!b.text.trim()||b.text.length>180)fail('Use 1–180 characters.');await db('bv_controls?id=eq.1','PATCH',{banner:b.text.trim()});return send({ok:true});}
  if(['create','edit','enable','disable','delete'].includes(a)){
