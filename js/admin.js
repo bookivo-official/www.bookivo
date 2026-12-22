@@ -12,7 +12,7 @@ async function api(action,values={}){
  const r=await fetch(config.url+'/functions/v1/bookivo-admin',{method:'POST',headers,body:JSON.stringify({action,...values})}),result=await r.json();
  if(!r.ok){if(r.status===401)locked();throw Error(result.error||'Request failed');}return result;
 }
-function locked(){delete sessionStorage.bv_admin;$('#console').hidden=$('#logout').hidden=$('#calcBtn').hidden=$('#calc').hidden=true;$('#login').hidden=false;view.replaceChildren();data=null;}
+function locked(){closeMenu();$('#viewer').close();$('#calc').hidden=true;delete sessionStorage.bv_admin;$('#console').hidden=$('#logout').hidden=$('#calcBtn').hidden=$('#calc').hidden=true;$('#login').hidden=false;view.replaceChildren();data=null;}
 async function refresh(){data=await api('overview');$('#login').hidden=true;$('#console').hidden=$('#logout').hidden=$('#calcBtn').hidden=false;await render();}
 function safe(fn){return async e=>{try{notice('');await fn(e);}catch(err){notice(err.message);}};}
 $('#login').onsubmit=safe(async e=>{e.preventDefault();const f=e.target;const r=await api('login',Object.fromEntries(new FormData(f)));sessionStorage.bv_admin=r.token;f.password.value='';await refresh();});
@@ -42,13 +42,13 @@ async function render(){
    return;
  }
  $('nav').hidden=false;
- $('nav').innerHTML=tabs.map(t=>`<button data-tab="${t}" aria-current="${t===tab}">${t}</button>`).join('');
- let html=`<h1>${tab}</h1>`;
+ renderNav();
+ let html=`<h1>${tab===tabs[5]?"Announcement":tab===tabs[6]?"Store availability":tab}</h1>`;
  if(tab===tabs[0]){
  const f=await api('funnel',filters);if(rev!==revision)return;
- html+='<p>Last seven days · checkout activity starts recording with this release.</p><div class="actions">'+[['book',[['','All ebooks'],...data.books.map(b=>[b.id,b.title])]],['device',[['','All devices'],['Mobile','Mobile'],['Desktop','Desktop']]],['source',[['','All sources'],...f.sources.map(s=>[s,s])]]].map(([k,items])=>'<label>'+esc(k)+'<select data-filter="'+k+'">'+options(items,filters[k])+'</select></label>').join('')+'</div>';
+ html+='<p>Last 7 days · From product views to confirmed purchases</p><div class="actions">'+[['book',[['','All ebooks'],...data.books.map(b=>[b.id,b.title])]],['device',[['','All devices'],['Mobile','Mobile'],['Desktop','Desktop']]],['source',[['','All sources'],...f.sources.map(s=>[s,s])]]].map(([k,items])=>'<label>'+esc(k[0].toUpperCase()+k.slice(1))+'<select data-filter="'+k+'">'+options(items,filters[k])+'</select></label>').join('')+'</div>';
  const steps=[['Product viewed','Product'],['Checkout opened','InitiateCheckout'],['Payment started','PaymentStarted'],['Confirmed purchase','Paid']],max=Math.max(1,...Object.values(f.counts));
- html+='<div class="box">'+steps.map(([label,key])=>'<p>'+label+' <strong>'+(f.counts[key]||0)+'</strong></p><div class="bar"><i style="width:'+100*(f.counts[key]||0)/max+'%"></i></div>').join('')+'</div><h2>Guest email verification</h2><div class="metrics">'+metric('Requested a code',f.counts.CodeSent||0)+metric('Verified an email',f.counts.Verified||0)+'</div>';
+ html+='<div class="box funnel">'+steps.map(([label,key])=>'<p>'+label+' <strong>'+(f.counts[key]||0)+'</strong></p><div class="bar"><i style="width:'+100*(f.counts[key]||0)/max+'%"></i></div>').join('')+'</div><h2>Guest email verification</h2><div class="metrics">'+metric('Requested a code',f.counts.CodeSent||0)+metric('Verified an email',f.counts.Verified||0)+'</div>';
  }else if(tab===tabs[2]){
  html+=`<select aria-label="Activity period" id="period">${options([[1,'Today'],[7,'7 days'],[30,'30 days']],insightDays)}</select><div class="metrics">${metric('Visitors',count('Visit',insightDays))}${metric('Opened checkout',count('InitiateCheckout',insightDays))}${metric('Buyers',data.metrics.buyers[insightDays])}${metric('Visitor-to-buyer conversion',count('Visit',insightDays)?(100*Number(data.metrics.buyers[insightDays]||0)/count('Visit',insightDays)).toFixed(1)+'%':'—')}</div>`;
  }else if(tab===tabs[1]){
@@ -60,7 +60,7 @@ async function render(){
  const rows=await api('support',{kind,topic,offset});if(rev!==revision)return;
  const topics=['Creating Account','Bookivo Web Features','Coupons & Bits','Payment Issue','Others'];
  html+=`<div class="actions"><select aria-label="Sender type" id="kind">${options([['guest','Guests'],['account','Account holders']],kind)}</select><select aria-label="Issue category" id="topic">${options([['','All categories'],...topics.map(t=>[t,t])],topic)}</select></div>`;
- html+=rows.map(r=>`<article class="box"><small>${esc(r.topic)} · ${esc(new Date(r.created_at).toLocaleString())}</small><h2>${esc(r.email||r.contact_email)}</h2><p>${esc(r.name||r.contact_name)}</p><p class="reply">${esc(r.message)}</p>${(r.bv_admin_replies||r.bv_ticket_messages||[]).sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(m=>`<p class="reply"><b>${esc(m.sender||'BOOKIVO Support')}</b> · ${esc(m.body)}</p>`).join('')}<button type="button" data-images="${esc(r.id)}">View attachments</button><div></div><form data-reply="${esc(r.id)}"><label>Support reply<textarea required name="message" maxlength="1000"></textarea></label><label><input type="checkbox" name="emailCopy"> Also send by email</label><button>Send reply</button></form></article>`).join('')||'<p>Your inbox is clear for this selection.</p>';html+=pager(rows.length);
+ html+=rows.map(r=>`<article class="box"><small>${esc(r.topic)} · ${esc(new Date(r.created_at).toLocaleString())}</small><h2>${esc(r.email||r.contact_email)}</h2><p>${esc(r.name||r.contact_name)}</p><p class="reply">${esc(r.message)}</p>${(r.bv_admin_replies||r.bv_ticket_messages||[]).sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(m=>`<p class="reply"><b>${esc(m.sender||'BOOKIVO Support')}</b> · ${esc(m.body)}</p>`).join('')}<button type="button" aria-expanded="false" data-images="${esc(r.id)}">View attachments</button><div class="attachments" aria-live="polite"></div><form data-reply="${esc(r.id)}"><label>Support reply<textarea required name="message" maxlength="1000"></textarea></label><label class="check"><input type="checkbox" name="emailCopy"> Also send by email</label><button>Send reply</button></form></article>`).join('')||'<p>Your inbox is clear for this selection.</p>';html+=pager(rows.length);
  }else if(tab===tabs[4]||tab===tabs[5]){
  if(tab===tabs[5])html+=`<form id="banner" class="box"><label>Announcement bar<input required name="text" maxlength="180" value="${esc(data.controls.banner)}"></label><button>Save announcement</button></form><h2>Public coupon cards</h2>`;
  html+=couponForm()+data.offers.map(c=>`<article class="box"><small>${c.enabled?'Enabled':'Disabled'} · ${c.listed?'Public card':'Unlisted'}</small><h2>${esc(c.code)} · ${c.percent}%</h2><p>${esc(c.description)}</p><div class="actions"><button data-edit="${c.code}">Edit</button><button data-action="${c.enabled?'disable':'enable'}" data-code="${c.code}">${c.enabled?'Disable':'Enable'}</button><button data-action="delete" data-code="${c.code}">Delete</button></div></article>`).join('');
@@ -70,7 +70,7 @@ async function render(){
 document.addEventListener('change',safe(async e=>{if(e.target.id==='couponScope'){$('#couponBooks').hidden=e.target.value!=='selected';return;}if(e.target.dataset.filter){filters[e.target.dataset.filter]=e.target.value;await render();return;}const id=e.target.id;if(!['period','book','kind','topic'].includes(id))return;const v=e.target.value;if(id==='period'){if(tab===tabs[1])days=Number(v);else insightDays=Number(v);}if(id==='book')book=v;if(id==='kind')kind=v;if(id==='topic')topic=v;offset=0;await render();}));
 document.addEventListener('click',safe(async e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.tab){tab=b.dataset.tab;offset=0;edit=null;await render();}
+ if(b.dataset.tab){closeMenu();tab=b.dataset.tab;offset=0;edit=null;await render();window.scrollTo(0,0);view.focus({preventScroll:true});}
  if(b.dataset.page){offset+=50*Number(b.dataset.page);await render();}
  if(b.id==='generate')$('#offer').code.value='BOOKIVO-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');
  if(b.dataset.edit||b.id==='clear'){edit=data.offers.find(c=>c.code===b.dataset.edit)||null;await render();$('#offer').scrollIntoView();}
@@ -87,21 +87,105 @@ view.onsubmit=safe(async e=>{e.preventDefault();const f=e.target,v=Object.fromEn
  else if(f.id==='banner')await api('banner',v);
  else if(f.dataset.reply){const btn=f.querySelector('button');btn.disabled=true;try{const result=await api('reply',{...v,kind,id:f.dataset.reply});await refresh();notice(v.emailCopy?(result.emailed?'Reply saved and submitted to Brevo.':'Reply saved. Email failed.'):'Reply saved.');return;}finally{btn.disabled=false;}}
  await refresh();notice('Saved successfully.');});
-$('#calcBtn').onclick=()=>$('#calc').hidden=!$('#calc').hidden;
+$('#calcBtn').onclick=()=>{closeMenu();$('#calc').hidden=!$('#calc').hidden;$('#calcBtn').ariaExpanded=String(!$('#calc').hidden)};
+$('#closeCalc').onclick=()=>$('#calcBtn').click();
 let left=null,op='',fresh=true;const out=$('output'),apply=(a,b)=>({'+':a+b,'−':a-b,'×':a*b,'÷':a/b}[op]);
 for(const key of ['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','C']){
  const b=document.createElement('button');b.textContent=key;$('#calc div').append(b);b.onclick=()=>{if(key==='C'){out.value='0';left=null;op='';fresh=true;return;}if(/[0-9.]/.test(key)){if(key==='.'&&!fresh&&out.value.includes('.'))return;out.value=(fresh?(key==='.'?'0':''):out.value)+key;fresh=false;return;}const n=Number(out.value);if(left!==null&&op&&!fresh){const v=apply(left,n);out.value=Number.isFinite(v)?String(Number(v.toPrecision(12))):'Error';}left=key==='='?null:Number(out.value);op=key==='='?'':key;fresh=true;};}
-$('#workspace').onchange=safe(render);
-if(sessionStorage.bv_admin)refresh().catch(e=>notice(e.message));
-
+$('#workspace').onchange=safe(async()=>{closeMenu();await render()});
+const mobile=matchMedia('(max-width: 850px)'),rail=$('#rail'),menu=$('#menu'),shade=$('#shade');
+function layout(open){
+ document.body.classList.toggle('menu-open',open);
+ menu.ariaExpanded=String(open);
+ rail.inert=!open;
+ shade.hidden=!mobile.matches||!open;
+ view.inert=!shade.hidden;
+}
+function closeMenu(){if(mobile.matches)layout(false)}
+layout(!mobile.matches);
+mobile.addEventListener('change',()=>layout(!mobile.matches));
+menu.onclick=()=>layout(rail.inert);
+shade.onclick=closeMenu;
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]')){
+   if(!$('#calc').hidden)$('#calcBtn').click();
+   else if(!shade.hidden){closeMenu();menu.focus()}
+ }
+});
+const theme=$('#theme');
+function themeMode(dark){
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ theme.setAttribute('aria-checked',String(dark));
+ theme.title=dark?'Use light mode':'Use dark mode';
+}
+const saved=localStorage.getItem('bv_admin_theme');
+themeMode(saved?saved==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+theme.onclick=()=>{
+ themeMode(theme.getAttribute('aria-checked')!=='true');
+ localStorage.setItem('bv_admin_theme',document.documentElement.dataset.theme);
+};
+const paths=[
+ 'M3 4h18l-7 9v6l-4 2v-8Z',
+ 'M5 3h14v18l-3-2-4 2-4-2-3 2ZM9 8h6M9 12h4',
+ 'M3 20h18M6 16v-5m6 5V4m6 12V8',
+ 'M4 15H2v-4a10 10 0 0 1 20 0v5h-4V9h3M3 9h3v7H3m17 1q0 4-8 4',
+ 'M3 4h18v5a3 3 0 0 0 0 6v5H3v-5a3 3 0 0 0 0-6ZM9 8v1m0 3v1m0 3v1',
+ 'M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+ 'M12 3 2 21h20ZM12 10v4m0 3v.2',
+ 'M5 2h14v20H5ZM8 6h8M9 11h.1m3 0h.1m3 0h.1M9 16h.1m3 0h.1m3 0h.1',
+ 'M9 4H3v16h6m6-13 5 5-5 5M8 12h12'
+];
+const icon=i=>'<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>';
+$('#calcBtn').insertAdjacentHTML('afterbegin',icon(7));
+$('#logout').insertAdjacentHTML('afterbegin',icon(8));
+function renderNav(){
+ const nav=$('nav');
+ if(!nav.childElementCount){
+  for(const [group,ids] of [['Analytics',[0,1,2]],['Store',[3,4,5,6]]]){
+   const details=document.createElement('details');details.open=true;
+   details.innerHTML='<summary>'+group+'<span></span></summary>'+ids.map(i=>'<button data-tab="'+tabs[i]+'">'+icon(i)+['Purchase funnel','All orders','Visitor insights','Contact support','Coupons','Announcement','Store availability'][i]+'</button>').join('');
+   nav.append(details);
+  }
+ }
+ nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===tab)));
+}
+const viewer=$('#viewer'),photo=viewer.querySelector('img');
+let photos=[],at=0;
+function showImage(i){
+ at=(i+photos.length)%photos.length;
+ photo.src=photos[at];
+ $('#imageTitle').textContent='Attachment '+(at+1)+' of '+photos.length;
+ viewer.querySelector('footer').hidden=photos.length<2;
+ if(!viewer.open)viewer.showModal();
+}
+$('#previous').onclick=()=>showImage(at-1);
+$('#following').onclick=()=>showImage(at+1);
+$('#dismiss').onclick=()=>viewer.close();
+viewer.onclose=()=>{photo.removeAttribute('src');photos=[]};
+viewer.onkeydown=e=>{
+ if(e.key==='ArrowLeft')showImage(at-1);
+ if(e.key==='ArrowRight')showImage(at+1);
+};
 view.addEventListener('click',safe(async e=>{
  const b=e.target.closest('[data-images]');if(!b)return;
  const box=b.nextElementSibling;
- if(box.childNodes.length){box.replaceChildren();return}
- const {images}=await api('attachments',{id:b.dataset.images});
- if(!images.length)box.textContent='No images available. Recent uploads may take a minute to appear.';
- for(const src of images){
-   if(!/^data:image\/(png|jpeg);base64,/.test(src))continue;
-   const img=new Image();img.src=src;img.style.maxWidth='100%';img.alt='Support attachment';box.append(img);
+ if(box.childNodes.length){
+   box.replaceChildren();b.ariaExpanded='false';b.textContent='View attachments';return;
  }
+ b.disabled=true;b.textContent='Loading images…';
+ try{
+  const result=await api('attachments',{id:b.dataset.images});
+  if(!b.isConnected)return;
+  const images=result.images.filter(src=>/^data:image\/(png|jpeg);base64,/.test(src)).slice(0,2);
+  if(!images.length)box.textContent='No attachments found. Recent uploads may take a minute to appear.';
+  images.forEach((src,i)=>{
+   const thumb=document.createElement('button'),img=new Image();
+   thumb.type='button';thumb.ariaLabel='Open attachment '+(i+1);
+   img.src=src;img.alt='Attachment '+(i+1);thumb.append(img);
+   thumb.onclick=()=>{photos=images;showImage(i)};
+   box.append(thumb);
+  });
+  b.ariaExpanded='true';
+ }finally{b.disabled=false;b.textContent=box.childNodes.length?'Hide attachments':'View attachments'}
 }));
+if(sessionStorage.bv_admin)refresh().catch(e=>notice(e.message));
