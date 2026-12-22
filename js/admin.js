@@ -120,9 +120,30 @@ function themeMode(dark){
 }
 const saved=localStorage.getItem('bv_admin_theme');
 themeMode(saved?saved==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
-theme.onclick=()=>{
- themeMode(theme.getAttribute('aria-checked')!=='true');
- localStorage.setItem('bv_admin_theme',document.documentElement.dataset.theme);
+theme.onclick=async()=>{
+ const root=document.documentElement;
+ if(root.classList.contains('theme-reveal'))return;
+ const dark=theme.getAttribute('aria-checked')!=='true';
+ const apply=()=>{
+   themeMode(dark);
+   localStorage.setItem('bv_admin_theme',root.dataset.theme);
+ };
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   apply();return;
+ }
+ const rect=theme.getBoundingClientRect();
+ const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+ const radius=Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)));
+ root.style.setProperty('--reveal-origin',x+'px '+y+'px');
+ root.style.setProperty('--reveal-radius',radius+'px');
+ root.classList.add('theme-reveal');
+ try{
+   const transition=document.startViewTransition(apply);
+   transition.ready.catch(()=>{});
+   await transition.finished;
+ }finally{
+   root.classList.remove('theme-reveal');
+ }
 };
 const paths=[
  'M3 4h18l-7 9v6l-4 2v-8Z',

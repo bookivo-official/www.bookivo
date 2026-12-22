@@ -112,3 +112,19 @@ summary{transition:background .15s}
 #view>h1{letter-spacing:-.035em}
 #rail button svg{flex:none}
 #view>article:has([data-reply]){max-width:950px}
+@media(prefers-reduced-motion:no-preference){
+ #theme,#theme i,#theme b,#theme b:after,#theme:before{transition-duration:1s}
+ html:not(.theme-reveal) body{transition-duration:1s}
+ html:not(.theme-reveal) #rail{transition-duration:.22s,1s}
+ .theme-reveal body,.theme-reveal #rail{transition:none}
+ .theme-reveal #theme{view-transition-name:admin-toggle}
+ .theme-reveal::view-transition-group(*){animation-duration:1s}
+ .theme-reveal::view-transition-old(root),.theme-reveal::view-transition-new(root),
+ .theme-reveal::view-transition-new(admin-toggle){animation:none;mix-blend-mode:normal}
+ .theme-reveal::view-transition-old(admin-toggle){display:none}
+ .theme-reveal::view-transition-new(root){animation:admin-reveal 1s cubic-bezier(.35,0,.32,1) both}
+}
+@keyframes admin-reveal{
+ from{clip-path:circle(0px at var(--reveal-origin))}
+ to{clip-path:circle(var(--reveal-radius) at var(--reveal-origin))}
+}
