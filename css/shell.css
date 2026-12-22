@@ -464,3 +464,28 @@ body.modal-open .floating-actions{visibility:hidden}
 .audio-gift del,.bv-listen:disabled del{color:#576778;font-size:12px;margin-right:4px}
 #pageMain .btn[data-account-logout]{margin-top:20px;color:#b42332;border:1px solid #f6afb5;background:#fff1f2}
 #pageMain .btn[data-account-logout]:is(:hover,:focus-visible){background:#dc182c;color:white;border-color:#dc182c}
+
+#announcement [data-announcement-text]{flex:none;max-width:none;overflow:visible;white-space:nowrap;width:max-content}
+#announcement.scroll-news{justify-content:flex-start;padding-inline:0;overflow:hidden}
+#announcement.scroll-news span{animation:bv-news var(--travel) linear infinite}
+@keyframes bv-news{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+#announcement.scroll-news:hover span{animation-play-state:paused}
+.short-bio{display:none}
+@media(prefers-reduced-motion:reduce){#announcement.scroll-news{overflow-x:auto}#announcement.scroll-news span{animation:none;padding-inline:10px}}
+@media(max-width:760px){
+body .site-footer .footer-author .short-bio{display:block;font:13px/1.4 system-ui;margin-top:4px;color:#e1eaf7}
+body .site-footer .footer-author small{display:none}
+body .site-footer{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+body #home-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body #home-categories .category-card{padding:12px;min-width:0}
+body #home-categories .category-card h3{font-size:clamp(17px,5vw,22px);margin:0}
+body #home-categories .category-card p{display:block!important;font:12px/1.4 system-ui;color:#455977;margin:5px 0 0}
+body :is([data-add-book],[data-book-add],#addToCartBtn){display:none!important}
+body :is(.sticky-buy,.product-actions,.purchase-actions,div):has(>#addToCartBtn){grid-template-columns:1fr}
+body #buyNowBtn{width:100%;flex:1;min-height:48px}
+}
+
+[data-audio-for] [hidden]{display:none!important}
+.ms-extra{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;background:#eff6ff;color:#11376b;border-radius:12px;cursor:pointer;font-size:14px}
+.ms-extra input{width:20px;height:20px;accent-color:#1656ce}
+.ms-extra b{margin-left:auto}

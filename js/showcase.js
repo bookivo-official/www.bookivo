@@ -7,7 +7,7 @@ const frame=document.createElement('div'),progress=document.createElement('div')
 progress.className='film-progress';
 stage.prepend(frame);frame.style.position='relative';frame.append(v,link,nav,progress);
 link.textContent='';link.className='film-link';
-let index=0,playing=false;
+let index=0,playing=false,inView=true;
 function icon(b,label,path){b.title=label;b.ariaLabel=label;b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'}
 function add(fn){let b=document.createElement('button');b.onclick=fn;nav.append(b);return b}
 icon(add(()=>show(index+2)),'Previous slide','M15 5l-7 7 7 7');
@@ -27,7 +27,7 @@ v.onplay=()=>{cancelAnimationFrame(raf);tick()};
 function play(on){
  playing=on;
  icon(btn,on?'Pause':'Play',on?'M6 5h4v14H6zM14 5h4v14h-4z':'M6 4l14 8-14 8z');
- if(on)v.play().catch(()=>{if(v.paused)play(false)});else v.pause();
+ if(on&&inView&&!document.hidden)v.play().catch(()=>{if(v.paused&&inView&&!document.hidden)play(false)});else v.pause();
 }
 function show(n){
  index=n%3;
@@ -54,5 +54,10 @@ frame.addEventListener('touchend',event=>{
   show(index+(dx<0?1:2));
  }
 });
+new IntersectionObserver(([entry])=>{
+ inView=entry.intersectionRatio>=.25;
+ play(playing);
+},{threshold:[0,.25]}).observe(frame);
+document.addEventListener('visibilitychange',()=>play(playing));
 btn.onclick=()=>play(!playing);v.onended=()=>show(index+1);show(0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play(true);
 })();

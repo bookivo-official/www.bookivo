@@ -1345,7 +1345,27 @@
 'use strict';
 (function (w) {
   const D=w.Bookivo.Dom, F=w.Bookivo.Format;
-  function cover(book, priority=false) { if(book.cover)return `<img class="${/editions\/|cookbook-cover|portrait-cover/.test(book.cover)?'':'future-volume'}" src="${D.escapeHTML(book.cover)}" alt="Cover of ${D.escapeHTML(book.title)}" loading="${priority?'eager':'lazy'}" fetchpriority="${priority?'high':'auto'}"  decoding="async">`; const c=book.category==='Financials'?'#17306e':book.category==='Self Care'?'#1a9be6':'#2f6bea'; return `<div class="generated-cover" style="--cover:${c}"><span>BOOKIVO</span><strong>${D.escapeHTML(book.title)}</strong><small>${D.escapeHTML(book.category)}</small></div>`; }
+  const previewKeys=new Set(['250','ai','business','communication','cookbook-cover','learning','marketing-and-sales','money','portrait-cover','psychology','toolkit','yourself']);
+  function preview(src){
+    const key=src.split('/').pop().split('.')[0];
+    return previewKeys.has(key)?'images/previews/'+key+'-300.webp':src;
+  }
+  w.Bookivo.previewCover=preview;
+  function upgrade(){
+    if(navigator.connection?.saveData)return;
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        const img=entry.target;observer.unobserve(img);
+        if(img.src.endsWith('-480.webp')){
+          if(img.id==='mainImage' && img.clientWidth*devicePixelRatio>480)img.src=img.src.replace('-480.webp','-960.webp');
+        }else if(img.clientWidth*devicePixelRatio>300)img.src=img.src.replace('-300.webp','-600.webp');
+      }
+    });
+    function observe(){document.querySelectorAll('img[src$="-300.webp"],#mainImage[src$="-480.webp"]').forEach(img=>observer.observe(img))}
+    new MutationObserver(observe).observe(document.body,{subtree:true,childList:true});observe();
+  }
+  if(document.readyState==='complete')upgrade();else w.addEventListener('load',upgrade,{once:true});
+  function cover(book, priority=false) { if(book.cover)return `<img class="${/editions\/|cookbook-cover|portrait-cover/.test(book.cover)?'':'future-volume'}" src="${D.escapeHTML(preview(book.cover))}" alt="Cover of ${D.escapeHTML(book.title)}" loading="${priority?'eager':'lazy'}" fetchpriority="${priority?'high':'auto'}"  decoding="async">`; const c=book.category==='Financials'?'#17306e':book.category==='Self Care'?'#1a9be6':'#2f6bea'; return `<div class="generated-cover" style="--cover:${c}"><span>BOOKIVO</span><strong>${D.escapeHTML(book.title)}</strong><small>${D.escapeHTML(book.category)}</small></div>`; }
   function html(book) { const rating=book.ratingSummary||{average:0,count:0};const inCart=w.Bookivo.CartStore.has(book.id);const detailUrl=book.url || `book.html?slug=${encodeURIComponent(book.slug)}`;const badges=(book.badges||[]).map(b=>`<span class="badge">${D.escapeHTML(b==='new'?'New':'Bestseller')}</span>`).join('');const book1=book.id==='cookbook';const showMrp=book1||(book.mrp>book.price);return `<article class="book-card"><a class="book-card__cover" href="${detailUrl}">${cover(book)}${badges?`<span class="book-badges">${badges}</span>`:''}</a><div class="book-card__body"><a class="book-card__title" href="${detailUrl}">${D.escapeHTML(book.title)}</a><p class="book-card__author">by ${D.escapeHTML(book.author)}</p><div class="book-card__rating">${w.Bookivo.Rating.html(rating.average)} <span>${rating.count?`(${rating.count})`:'New'}</span></div><div class="book-card__price"><strong>${book.id==='book-4'?'Free':F.rupees(book.price)}</strong>${showMrp?`<del>${F.rupees(book.mrp)}</del><em class="${book1?'book1-offer':''}">${book1?'50% OFF':`${F.discount(book.price,book.mrp)}% off`}</em>`:''}</div>${document.body.dataset.page==='home'?'':book.id==='book-4'?'<button class="btn btn-primary" data-claim-money>Get this book for free</button>':`<button class="icon-button add-book" type="button" data-add-book="${D.escapeHTML(book.id)}" aria-label="${inCart?'In cart':'Add to cart'}: ${D.escapeHTML(book.title)}">${inCart?'In cart ✓':'＋ Add to cart'}</button>`}</div></article>`; }
   function skeleton(){return w.Bookivo.Skeleton.book();}
   function renderGrid(books){return (books||[]).map(html).join('');}
@@ -1448,7 +1468,7 @@
       if(!form.elements.name.value.trim())return error('Enter your full name.');
       if(!form.elements.email.validity.valid)return error('Enter a valid email address.');
       if(!form.elements.topic.value)return error('Select an issue category.');
-      if(!form.elements.message.value.trim())return error('Enter a message.');
+      if((form.elements.message.value.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’-]*/gu)||[]).length<5)return error('Please describe your issue in at least 5 words.');
       clearTimeout(timer);out.classList.remove('issue-error');
       const message = form.elements.message.value.trim();
       const button = form.querySelector('[type="submit"]');
@@ -1730,7 +1750,7 @@
 
   function seriesBanner(){
     if(document.body.dataset.page==='master-series')return '';
-    const covers=['yourself','communication','business'].map(name=>`<img loading="lazy" decoding="async" src="images/editions/${name}.png" alt="Master ${name}">`).join('');
+    const covers=['yourself','communication','business'].map(name=>`<img loading="lazy" decoding="async" src="images/previews/${name}-300.webp" alt="Master ${name}">`).join('');
     return `<a class="ms-banner" href="master-series.html">
       <div class="ms-stack">${covers}</div>
       <div class="ms-copy"><small>BOOKIVO COLLECTION &nbsp; / &nbsp; 07 EBOOKS</small>
@@ -1741,7 +1761,7 @@
   }
   function footer(content) {
     const social = content.social || {};
-    return `<footer class="site-footer"><div class="footer-grid"><div><a class="footer-brand" href="index.html"><img src="images/brand-small.webp" alt="" width="46" height="46"><span>BOOKIVO</span></a><p>Practical ebooks for everyday life, learning and growth.</p><p>By ${D.escapeHTML(w.Bookivo.config.author)}</p></div><div><h3>Help</h3><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div><div><h3>Policies</h3><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund-policy.html">Refund policy</a></div><div><h3>Explore</h3><a href="new-releases.html">New releases</a><a href="bestsellers.html">Bestsellers</a><a href="books.html">All ebooks</a></div></div><a class="footer-author" href="https://www.instagram.com/the_samsonpaul/" target="_blank" rel="noopener noreferrer"><img src="assets/auther.png" alt=""><span><strong>the_samsonpaul</strong><small>BOOKIVO creates thoughtful, beautifully crafted ebooks that turn practical knowledge into skills you can use in everyday life.</small></span></a><section class="social-strip" id="bookivo-channels" aria-label="Social media"><strong>GET EXCLUSIVE OFFERS &amp; COUPONS</strong><div class="social-icons"><a href="${D.escapeHTML(social.youtube || '#')}" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12s0-3.2-.4-4.7a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2C2 8.8 2 12 2 12s0 3.2.4 4.7a2.8 2.8 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2C22 15.2 22 12 22 12Z"></path><path d="m10 8.8 5.2 3.2-5.2 3.2z"></path></svg></a><a href="${D.escapeHTML(social.instagram || '#')}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="18" cy="6" r=".8" class="social-fill"></circle></svg></a><a href="${D.escapeHTML(social.telegram || '#')}" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.5 3.5-3.3 17-6.7-5-3.4 3.2.5-5.2 10-8.7-12.4 7.6-4.8-1.6 20.1-7.3Z"></path></svg></a><a href="${D.escapeHTML(social.x || '#')}" target="_blank" rel="noopener noreferrer" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4.7l11.3 18h-4.7L4 3Zm0 18 6.8-7.5m2.5-3L20 3"></path></svg></a><a href="${D.escapeHTML(social.whatsapp || '#')}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.4-4.9a8.4 8.4 0 1 1 16.1-3.9Z"></path><path d="M8.4 7.8c.3-.5.7-.5 1-.5l.8.1.8 1.8-.7 1c.7 1.4 1.7 2.2 3.1 2.8l.9-.9 1.9.9v.8c-.1.8-.9 1.5-1.8 1.6-1.5.2-3.5-.8-5.1-2.2-1.7-1.6-2.5-3.4-2.3-4.5.1-.4.4-.7.7-.9Z"></path></svg></a></div></section><div class="footer-bottom"><span>© Bookivo · Made in India</span><span>Secure payments powered by Cashfree</span></div></footer>`;
+    return `<footer class="site-footer"><div class="footer-grid"><div><a class="footer-brand" href="index.html"><img src="images/brand-small.webp" alt="" width="46" height="46"><span>BOOKIVO</span></a><p>Practical ebooks for everyday life, learning and growth.</p><p>By ${D.escapeHTML(w.Bookivo.config.author)}</p></div><div><h3>Help</h3><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div><div><h3>Policies</h3><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund-policy.html">Refund policy</a></div><div><h3>Explore</h3><a href="new-releases.html">New releases</a><a href="bestsellers.html">Bestsellers</a><a href="books.html">All ebooks</a></div></div><a class="footer-author" href="https://www.instagram.com/the_samsonpaul/" target="_blank" rel="noopener noreferrer"><img src="assets/auther.png" alt=""><span><strong>the_samsonpaul</strong><span class="short-bio">I write practical guides for everyday life, from money to better habits.</span><small>BOOKIVO creates thoughtful, beautifully crafted ebooks that turn practical knowledge into skills you can use in everyday life.</small></span></a><section class="social-strip" id="bookivo-channels" aria-label="Social media"><strong>GET EXCLUSIVE OFFERS &amp; COUPONS</strong><div class="social-icons"><a href="${D.escapeHTML(social.youtube || '#')}" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12s0-3.2-.4-4.7a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2C2 8.8 2 12 2 12s0 3.2.4 4.7a2.8 2.8 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2C22 15.2 22 12 22 12Z"></path><path d="m10 8.8 5.2 3.2-5.2 3.2z"></path></svg></a><a href="${D.escapeHTML(social.instagram || '#')}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="18" cy="6" r=".8" class="social-fill"></circle></svg></a><a href="${D.escapeHTML(social.telegram || '#')}" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.5 3.5-3.3 17-6.7-5-3.4 3.2.5-5.2 10-8.7-12.4 7.6-4.8-1.6 20.1-7.3Z"></path></svg></a><a href="${D.escapeHTML(social.x || '#')}" target="_blank" rel="noopener noreferrer" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4.7l11.3 18h-4.7L4 3Zm0 18 6.8-7.5m2.5-3L20 3"></path></svg></a><a href="${D.escapeHTML(social.whatsapp || '#')}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.4-4.9a8.4 8.4 0 1 1 16.1-3.9Z"></path><path d="M8.4 7.8c.3-.5.7-.5 1-.5l.8.1.8 1.8-.7 1c.7 1.4 1.7 2.2 3.1 2.8l.9-.9 1.9.9v.8c-.1.8-.9 1.5-1.8 1.6-1.5.2-3.5-.8-5.1-2.2-1.7-1.6-2.5-3.4-2.3-4.5.1-.4.4-.7.7-.9Z"></path></svg></a></div></section><div class="footer-bottom"><span>© Bookivo · Made in India</span><span>Secure payments powered by Cashfree</span></div></footer>`;
   }
 
   function floating(categories) {
@@ -1787,15 +1807,15 @@
     if (D.$('#shell-announcement')) D.$('#shell-announcement').innerHTML = announcement();
     const banner = D.$('[data-announcement-text]');
     if (banner) {
-      const full = banner.textContent, words = full.trim().split(/\s+/);
-      let group = 0;
-      const phone = window.matchMedia('(max-width:760px)');
-      function updateBanner(){
-        banner.textContent = phone.matches ? words.slice(group*5,group*5+5).join(' ') : full;
-        group=(group+1)%Math.ceil(words.length/5);
+      const bar=banner.parentElement;
+      function measure(){
+        const overflow=banner.scrollWidth>bar.clientWidth-24;
+        bar.style.setProperty('--travel',((bar.clientWidth+banner.scrollWidth)/52)+'s');
+        bar.classList.toggle('scroll-news',overflow);
       }
-      updateBanner();phone.addEventListener('change',()=>{group=0;updateBanner();});
-      setInterval(()=>{if(!document.hidden && phone.matches)updateBanner();},5000);
+      new ResizeObserver(measure).observe(bar);
+      new MutationObserver(measure).observe(banner,{childList:true,characterData:true,subtree:true});
+      document.fonts.ready.then(measure);
     }
     if (D.$('#shell-header') && !D.$('#shell-header').firstElementChild) D.$('#shell-header').innerHTML = header();
     if (D.$('#shell-nav') && !D.$('#shell-nav').firstElementChild) D.$('#shell-nav').innerHTML = nav();
@@ -1919,7 +1939,9 @@
     form.elements.pages.disabled=activeMode!=='pages'||!signedIn||auto19||allowed<=0;
     form.elements.pages.max=String(allowed);
     const result=B.Pricing.calculateOrder({items:currentItems,mode:activeMode,couponCode:appliedCoupon,pagesBalance:balance,pagesToUse:form.elements.pages.value,nowIST:nowIST()});
-    const audioCost=selectedAudio().length*19;
+    const audioCount=selectedAudio().length,audioCost=audioCount*19;
+    const subtitle=modal.querySelector('[data-checkout-subtitle]');
+    if(subtitle.dataset.base)subtitle.textContent=subtitle.dataset.base+(audioCount?' + '+audioCount+' audiobook'+(audioCount===1?'':'s'):'');
     result.subtotal+=audioCost;
     result.total+=audioCost;
     $('[data-subtotal]').textContent=B.Format.rupees(result.subtotal);
@@ -1971,6 +1993,7 @@
       if(user) await B.Api.pages.getBalance();
     } catch { B.Toast.show('Checkout is unavailable. Please try again.','error');return; }
     const title=currentItems.length===1?`${currentItems[0].title} · 1 copy`:`${currentItems.length} ebooks`;
+    modal.querySelector('[data-checkout-subtitle]').dataset.base=title;
     modal.querySelector('[data-checkout-subtitle]').textContent=title;
     const list=modal.querySelector('[data-checkout-items]');list.querySelector('summary').textContent=`View ${currentItems.length} ebooks`;list.querySelector('ul').innerHTML=currentItems.map(book=>`<li>${B.Dom.escapeHTML(book.title)} · ${B.Format.rupees(book.price)}</li>`).join('');list.hidden=currentItems.length<2;
     const saved=B.Storage.read('checkout_draft',{});form.reset();form.elements.name.value=saved.name||'';form.elements.email.value=saved.email||'';form.elements.phone.value=saved.phone||'';form.elements.coupon.value='';form.elements.pages.value=saved.pages||'0';
@@ -1993,7 +2016,9 @@
       appliedCoupon='';auto19=false;$('[data-apply-coupon]').hidden=false;
       $('.discount-message').textContent='Bundle applied. Enter an additional coupon if you have one.';
     }
-    try{await renderAudio(user,full && currentItems.length===7);}
+    try{await renderAudio(user,full && currentItems.length===7);
+      for(const checkbox of form.querySelectorAll('[data-audio-options] input'))checkbox.checked=!!options?.audioIds?.includes(checkbox.value);
+    }
     catch{B.Toast.show('Could not check your audio purchases. Please try again.','error');return;}
     setMode('coupon');
     modal.querySelector('.checkout-card').scrollTop=0;

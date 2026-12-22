@@ -38,7 +38,9 @@
     form.elements.pages.disabled=activeMode!=='pages'||!signedIn||auto19||allowed<=0;
     form.elements.pages.max=String(allowed);
     const result=B.Pricing.calculateOrder({items:currentItems,mode:activeMode,couponCode:appliedCoupon,pagesBalance:balance,pagesToUse:form.elements.pages.value,nowIST:nowIST()});
-    const audioCost=selectedAudio().length*19;
+    const audioCount=selectedAudio().length,audioCost=audioCount*19;
+    const subtitle=modal.querySelector('[data-checkout-subtitle]');
+    if(subtitle.dataset.base)subtitle.textContent=subtitle.dataset.base+(audioCount?' + '+audioCount+' audiobook'+(audioCount===1?'':'s'):'');
     result.subtotal+=audioCost;
     result.total+=audioCost;
     $('[data-subtotal]').textContent=B.Format.rupees(result.subtotal);
@@ -90,6 +92,7 @@
       if(user) await B.Api.pages.getBalance();
     } catch { B.Toast.show('Checkout is unavailable. Please try again.','error');return; }
     const title=currentItems.length===1?`${currentItems[0].title} · 1 copy`:`${currentItems.length} ebooks`;
+    modal.querySelector('[data-checkout-subtitle]').dataset.base=title;
     modal.querySelector('[data-checkout-subtitle]').textContent=title;
     const list=modal.querySelector('[data-checkout-items]');list.querySelector('summary').textContent=`View ${currentItems.length} ebooks`;list.querySelector('ul').innerHTML=currentItems.map(book=>`<li>${B.Dom.escapeHTML(book.title)} · ${B.Format.rupees(book.price)}</li>`).join('');list.hidden=currentItems.length<2;
     const saved=B.Storage.read('checkout_draft',{});form.reset();form.elements.name.value=saved.name||'';form.elements.email.value=saved.email||'';form.elements.phone.value=saved.phone||'';form.elements.coupon.value='';form.elements.pages.value=saved.pages||'0';
@@ -112,7 +115,9 @@
       appliedCoupon='';auto19=false;$('[data-apply-coupon]').hidden=false;
       $('.discount-message').textContent='Bundle applied. Enter an additional coupon if you have one.';
     }
-    try{await renderAudio(user,full && currentItems.length===7);}
+    try{await renderAudio(user,full && currentItems.length===7);
+      for(const checkbox of form.querySelectorAll('[data-audio-options] input'))checkbox.checked=!!options?.audioIds?.includes(checkbox.value);
+    }
     catch{B.Toast.show('Could not check your audio purchases. Please try again.','error');return;}
     setMode('coupon');
     modal.querySelector('.checkout-card').scrollTop=0;

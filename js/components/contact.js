@@ -63,7 +63,7 @@
       if(!form.elements.name.value.trim())return error('Enter your full name.');
       if(!form.elements.email.validity.valid)return error('Enter a valid email address.');
       if(!form.elements.topic.value)return error('Select an issue category.');
-      if(!form.elements.message.value.trim())return error('Enter a message.');
+      if((form.elements.message.value.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’-]*/gu)||[]).length<5)return error('Please describe your issue in at least 5 words.');
       clearTimeout(timer);out.classList.remove('issue-error');
       const message = form.elements.message.value.trim();
       const button = form.querySelector('[type="submit"]');

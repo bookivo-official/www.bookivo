@@ -265,7 +265,7 @@ function initializeGallery(){
     mainImage.style.opacity = 0;
     setTimeout(() => {
       const thumb = document.querySelectorAll('#thumbStrip img')[currentIndex];
-      mainImage.src = thumb ? thumb.src.replace('-160.webp', '-960.webp') : img.src;
+      mainImage.src = thumb ? thumb.src.replace(/-(160|480)\.webp$/, '-960.webp') : img.src;
       mainImage.alt = img.alt;
       mainImage.style.opacity = 1;
     }, 150);

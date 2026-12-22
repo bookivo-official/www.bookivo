@@ -111,3 +111,13 @@
 .film-link:hover{box-shadow:0 0 16px #ffd96b88}
 .film-link:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fff6,transparent 60%) 110% 0/240% 100% no-repeat;animation:bookivo-glint 1.1s ease both}
 .film-progress{pointer-events:none;position:absolute;bottom:0;left:2%;height:2px;width:96%;background:#ffcd73;transform-origin:left}
+
+@media(max-width:760px){.showcase .picks{display:none}.showcase{margin:12px auto}}
+.spotlight .film-link{box-shadow:inset 0 2px 1px #fff8,0 3px 0 #91500799,0 5px 9px #0003;transition:box-shadow .18s,background .18s}
+.spotlight .film-link:is(:hover,:focus-visible){background:#ffdb671f;box-shadow:inset 0 2px 1px #fff,0 4px 0 #ab6417,0 6px 18px #ffc05675}
+.spotlight .film-link:hover:after{animation:bv-reflect .75s ease-out}
+@keyframes bv-reflect{from{background-position:110% 0}to{background-position:-10% 0}}
+.spotlight .film-link:active{box-shadow:inset 0 3px 7px #83420066}
+@media(prefers-reduced-motion:reduce){.spotlight .film-link:after{animation:none!important}}
+
+.picks picture{display:contents}

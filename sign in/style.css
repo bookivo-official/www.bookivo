@@ -241,3 +241,10 @@ html,body{overflow-x:clip}
 .otp-label input{display:block;width:100%;margin-top:4px}
 .otp-label[hidden]{display:none}
 @media(max-width:860px){.card{height:min(540px,calc(100svh - 42px))}.store-return{position:absolute}}
+
+@media(max-width:760px){
+ body.animated-gradient-bg{overflow-y:auto;align-items:flex-start}
+ body .page{margin:72px auto 20px;overflow:visible}
+ body .page a.store-return{position:absolute;top:-61px;left:0;min-height:42px}
+ body .page .card{height:min(560px,calc(100svh - 104px));min-height:490px}
+}
