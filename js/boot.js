@@ -33,6 +33,20 @@
       await Promise.all(['js/vendor/supabase/supabase.js','supabase-config.js','js/store-status.js',...scripts].map(load));
       if(!await window.bookivoReady)return;
       await window.Bookivo.AuthStore.ready;
+      // A direct partner URL is attributed once per visitor/code/day by the server.
+      try{
+        const code=String(new URLSearchParams(location.search).get('partner')||'').trim().toUpperCase();
+        if(/^BOOKIVO[0-9]{3,}$/.test(code)&&window.Bookivo.supabase){
+          let visitor=localStorage.getItem('bp_ref_visitor');if(!visitor){visitor=crypto.randomUUID();localStorage.setItem('bp_ref_visitor',visitor);}
+          const {data,error}=await window.Bookivo.supabase.rpc('bp_v2_referral',{code,link:null,visitor});
+          if(!error&&!data){
+            const existing=JSON.parse(localStorage.getItem('bv_partner_referral')||'null');
+            if(existing?.code===code)localStorage.removeItem('bv_partner_referral');
+            if(sessionStorage.getItem('bv_selected_coupon')===code)sessionStorage.removeItem('bv_selected_coupon');
+          }
+        }
+      }catch(e){console.warn('[Bookivo] referral visit unavailable',e);}
+
       await window.Bookivo.Runtime.start();
       if(page==='book1' && document.readyState==='loading'){
         await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));

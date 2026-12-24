@@ -128,3 +128,5 @@ summary{transition:background .15s}
  from{clip-path:circle(0px at var(--reveal-origin))}
  to{clip-path:circle(var(--reveal-radius) at var(--reveal-origin))}
 }
+
+.partner-codes-admin{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;margin:12px 0 20px;background:#12643a;color:#fff;border:1px solid #2d9a62;border-radius:14px;cursor:pointer}.partner-codes-admin:hover{background:#0e7d45;color:#fff}.partner-codes-admin span{color:#d7fbe7;font-size:13px}@media(max-width:640px){.partner-codes-admin{align-items:flex-start;flex-direction:column}}

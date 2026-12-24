@@ -9,7 +9,7 @@
  const rpc=async(name,args={})=>unwrap(await client.rpc(name,args));
  let user=null,pendingName='',pendingPhone='',catalog=null;
  async function loadCatalog(){const items=await rpc('bp_v2_catalog');catalog=items.map(b=>({...b,price:Number(b.price),eligible:!!b.eligible,cover:cp[b.id]?new URL('assets/'+cp[b.id]+'-300.webp',root).href:new URL(b.cover,'https://bookivo.in/').href,slug:urls[b.id]||'book.html?slug='+encodeURIComponent(b.slug)}));return catalog;}
- function decorate(p){if(!p)return null;const notices=[];if(p.count>=10)notices.push({text:'Ambassador unlocked — 40% on qualifying future sales.',created:Date.now()});for(const o of p.orders.slice(0,3))notices.push({text:'Order '+o.id.slice(0,8)+' · '+o.status+' · ₹'+o.earned.toFixed(2),created:o.created});for(const w of p.payouts.slice(0,4))notices.push({text:'Withdrawal '+w.id.slice(0,8)+' · '+w.status,created:w.updated||w.created});return {...p,notices};}
+ function decorate(p){if(!p)return null;const notices=[];if(p.count>=10)notices.push({text:'Ambassador unlocked — 40% on qualifying future sales.',created:Date.now()});for(const o of p.orders.slice(0,3))notices.push({text:'Order '+o.id.slice(0,8)+' · '+o.status+' · ₹'+o.earned.toFixed(2),created:o.created});for(const w of p.payouts.slice(0,4))notices.push({text:'Withdrawal '+w.id.slice(0,8)+' · '+w.status,created:w.updated||w.created});for(const t of (p.tickets||[]))if(t.reply)notices.unshift({text:'Bookivo replied: '+(t.subject||'Support request')+' — '+t.reply,created:t.replied||t.created,support:true});return {...p,notices};}
  async function loadPartner(){let s=unwrap(await client.auth.getSession());user=s.session?.user||null;if(!user)return null;let r=await rpc('bp_v2_portal',{action:'home',args:{}});return r.joined?decorate(r.partner):null;}
  function adminToken(){const token=sessionStorage.getItem('bv_admin');if(!token)throw Error('Admin sign-in required. Open the Affiliate section from the Bookivo admin console.');return token;}
  async function admin(action='overview',args={}){let r=await rpc('bp_v2_admin',{session_token:adminToken(),action,args});r.products=await loadCatalog();r.partners=r.partners.map(decorate);return r;}
@@ -28,7 +28,7 @@
    else throw Error('This action is not available on the real portal.');
    return {partner,products:catalog||await loadCatalog(),...extra};
  }
- function refUrl(p,l,b){let u=new URL('index.html',root);u.searchParams.set('ref',p.code);if(l)u.searchParams.set('link',l.id);if(b)u.searchParams.set('product',b.id);return u.href;}
+ function refUrl(p,l,b){let code=String(l?.code||p.code).toLowerCase(),slug=urls[l?.product||b?.id];return 'https://bookivo.in/'+(slug||'books/')+encodeURIComponent(code);}
  function buyUrl(b,code){let u=new URL(urls[b.id]||'book.html?slug='+encodeURIComponent(b.slug),location.hostname==='127.0.0.1'&&location.port==='8770'?'http://127.0.0.1:8771/':'https://bookivo.in/');u.searchParams.set('partner',code);return u.href;}
  function qrData(url){let q=window.qrcode(0,'M');q.addData(url);q.make();return q.createDataURL(5,3);}
  window.BP={get,act,refUrl,buyUrl,qrData,IS_ADMIN,IS_BUYER,getUser:()=>user};
