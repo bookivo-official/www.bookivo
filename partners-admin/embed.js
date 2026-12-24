@@ -1,0 +1,1 @@
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='bookivo-admin-theme')return;document.documentElement.dataset.theme=e.data.theme==='dark'?'dark':'light';});

@@ -1096,6 +1096,7 @@
 (function (w) {
   w.Bookivo.Api.coupons = {
     async validate(code, items, now) {
+      if(/^BOOKIVO[0-9]{3,}$/.test(code)){const {data,error}=await w.Bookivo.supabase.rpc('bp_v2_offer',{code});if(error)throw new Error('Could not verify the partner code. Retry.');if(!data)return {valid:false,message:'Invalid or inactive Bookivo partner code'};}
       const result=await w.Bookivo.Api.orders.action('coupon',{code,books:items.map(b=>b.id)});
       if(result.valid){const offers=w.bookivoSettings.offers||[];w.bookivoSettings.offers=[...offers.filter(o=>o.code!==result.offer.code),{...offers.find(o=>o.code===result.offer.code),...result.offer}];}
       return result;
@@ -2022,7 +2023,7 @@
     catch{B.Toast.show('Could not check your audio purchases. Please try again.','error');return;}
     setMode('coupon');
     modal.querySelector('.checkout-card').scrollTop=0;
-    const selected=!series && sessionStorage.getItem('bv_selected_coupon');if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
+    let referral='';try{const r=JSON.parse(localStorage.getItem('bv_partner_referral')||'null');if(r?.expires>Date.now()&&/^BOOKIVO[0-9]{3,}$/.test(r.code))referral=r.code;else if(r)localStorage.removeItem('bv_partner_referral');}catch{} const selected=(!series||bundle) && (sessionStorage.getItem('bv_selected_coupon')||referral);if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
     updateButton();B.Track.event('InitiateCheckout',{content_ids:currentItems.map(book=>book.id),value:B._lastPricing.total,currency:'INR'});B.Modal.open(modal);
   }
   async function submit(event){

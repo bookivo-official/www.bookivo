@@ -121,7 +121,7 @@
     catch{B.Toast.show('Could not check your audio purchases. Please try again.','error');return;}
     setMode('coupon');
     modal.querySelector('.checkout-card').scrollTop=0;
-    const selected=!series && sessionStorage.getItem('bv_selected_coupon');if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
+    let referral='';try{const r=JSON.parse(localStorage.getItem('bv_partner_referral')||'null');if(r?.expires>Date.now()&&/^BOOKIVO[0-9]{3,}$/.test(r.code))referral=r.code;else if(r)localStorage.removeItem('bv_partner_referral');}catch{} const selected=(!series||bundle) && (sessionStorage.getItem('bv_selected_coupon')||referral);if(selected && B.Pricing.calculateOrder({items:currentItems,mode:'coupon',couponCode:selected,nowIST:new Date()}).discountTotal>0){form.elements.coupon.value=selected;auto19=false;setMode('coupon');await applyCoupon();}
     updateButton();B.Track.event('InitiateCheckout',{content_ids:currentItems.map(book=>book.id),value:B._lastPricing.total,currency:'INR'});B.Modal.open(modal);
   }
   async function submit(event){
